@@ -1,20 +1,23 @@
-import { type List_Service } from '../../api.ts'
+import { type List_Detailed_Service } from '../../api.ts'
 
-function ServiceList({ services }: { services: List_Service[] }) {
-  if (services.length === 0) {
-    return <p>Aucune prestation trouvée</p>
-  }
+type Props = {
+  services: List_Detailed_Service[]
+  onSelect: (service: List_Detailed_Service) => void
+}
 
+function ServiceList({ services, onSelect }: Props) {
   return (
     <section className="boxes">
       {services.map((service) => (
-        <div key={service.list_service_id}>
+        <button
+          key={service.list_detailled_service_id}
+          type="button"
+          className="box"
+          onClick={() => onSelect(service)}
+        >
           <h3>{service.name}</h3>
-          <p>Club : {service.asso_id}</p>
-          <p>{service.description}</p>
-          <p>Prix : {service.approximative_cost}</p>
-          <p>Durée : {service.approximative_time}</p>
-        </div>
+          <p>{service.asso_name}</p>
+        </button>
       ))}
     </section>
   )
