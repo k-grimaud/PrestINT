@@ -21,6 +21,7 @@ from authentification.session import (
     create_session,
     get_current_user,
     revoke_session,
+    is_login,
 )
 from infra.database import get_db
 from infra.models.identity import Users
@@ -57,6 +58,10 @@ class OtpVerify(BaseModel):
     code: OTP_CODE
 
 
+class TokenBody(BaseModel):
+    token: str
+
+
 @router.post("/otp/request", status_code=204)
 def otp_request(
     body: OtpRequest, request: Request, background: BackgroundTasks, db: DB
@@ -86,6 +91,11 @@ def otp_verify(body: OtpVerify, request: Request, response: Response, db: DB) ->
         max_age=int(SESSION_TTL.total_seconds()),
         **COOKIE_OPTS,
     )
+
+
+@router.get("/islogin")
+def islogin(logged: Annotated[bool, Depends(is_login)]) -> dict[str, bool]:
+    return {"isLogin": logged}
 
 
 @router.post("/logout", status_code=204)
