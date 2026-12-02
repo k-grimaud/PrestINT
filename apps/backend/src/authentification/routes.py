@@ -22,7 +22,6 @@ from authentification.session import (
     get_current_user,
     is_login,
     revoke_session,
-    is_login,
 )
 from infra.database import get_db
 from infra.models.identity import Users
