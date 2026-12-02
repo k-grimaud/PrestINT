@@ -15,11 +15,16 @@ from infra.models.identity import (
     Picture,
     Users,
 )
+from infra.models.messaging import Message
 from service.routes import router as service_router
+
+from chat.routes import router as chat_router
 
 app = FastAPI(openapi_url="/openapi.json" if os.getenv("DEV_DOCS") else None)
 app.include_router(auth_router)
 app.include_router(service_router)
+app.include_router(chat_router)
+
 
 # If DEV_DOCS is set to 1 then a PSQL admin panel is built
 if os.getenv("DEV_DOCS"):
