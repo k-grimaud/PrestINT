@@ -8,6 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from infra.database import Base
 
+Status = Literal["demande", "acceptee", "refusee", "cloturee"]
 Role = Literal["org_admin", "org_member", "org_viewer"]
 
 
@@ -72,5 +73,5 @@ class Ongoing_Service(Base):
         DateTime(timezone=True), server_default=func.now()
     )
     end_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    status: Mapped[str] = mapped_column(String(25))
+    status: Mapped[Status] = mapped_column(String(25))
     context: Mapped[str] = mapped_column(String(255))
