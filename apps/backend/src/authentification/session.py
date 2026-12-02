@@ -3,8 +3,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import Cookie, Depends, HTTPException
-from sqlalchemy import func, select, update, exists
-
+from sqlalchemy import exists, func, select, update
 from sqlalchemy.orm import Session
 
 from infra.database import get_db

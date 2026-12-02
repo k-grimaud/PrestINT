@@ -1,12 +1,12 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from infra.database import get_db
-from infra.models.identity import List_Service, Association
+from infra.models.identity import Association, List_Service
 
 router = APIRouter(prefix="/api/service", tags=["service"])
 
