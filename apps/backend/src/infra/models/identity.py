@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, func
+from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, func, Text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -57,7 +57,7 @@ class List_Service(Base):
     template: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default="[]")
     approximative_cost: Mapped[int] = mapped_column(Integer)
     approximative_time: Mapped[str] = mapped_column(String(50))
-    description: Mapped[str] = mapped_column(String(255))
+    description: Mapped[str] = mapped_column(Text)
     path: Mapped[str] = mapped_column(String(512))
 
 
@@ -74,4 +74,4 @@ class Ongoing_Service(Base):
     )
     end_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     status: Mapped[Status] = mapped_column(String(25))
-    context: Mapped[str] = mapped_column(String(255))
+    context: Mapped[str] = mapped_column(Text)
