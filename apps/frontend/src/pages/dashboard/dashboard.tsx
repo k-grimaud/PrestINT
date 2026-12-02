@@ -1,5 +1,11 @@
 import { useState } from 'react'
-import { post, type User } from '../../api.ts'
+import { post, type Role, type User } from '../../api.ts'
+
+const ROLE_LABELS: Record<Role, string> = {
+    org_admin: 'Président',
+    org_member: 'Membre',
+    org_viewer: 'Follower',
+}
 
 function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [busy, setBusy] = useState(false)
@@ -40,6 +46,20 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
             Se déconnecter
           </button>
           {error && <p className="login-error">{error}</p>}
+        </div>
+        <div>
+          <h3>Clubs</h3>
+          {user.roles.length === 0 ? (
+            <p>Aucun club</p>
+          ) : (
+            <ul>
+              {user.roles.map((r) => (
+                <li key={r.asso_id}>
+                  {r.asso_name} : {ROLE_LABELS[r.role]}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
     </>
