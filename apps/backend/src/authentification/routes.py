@@ -25,7 +25,7 @@ from authentification.session import (
     revoke_session,
 )
 from infra.database import get_db
-from infra.models.identity import Permission, Users
+from infra.models.identity import Association, Permission, Users
 from mail.mailer import send_otp_mail
 
 TSP_MAIL = Annotated[
@@ -117,13 +117,13 @@ def me(
     user: Annotated[Users, Depends(get_current_user)],
 ) -> dict:
     roles = db.execute(
-        select(Permission.asso_id, Permission.permission).where(
-            Permission.user_id == user.user_id, Permission.permission.is_not(None)
-        )
+        select(Permission.asso_id, Association.name, Permission.permission)
+        .join(Association, Association.asso_id == Permission.asso_id)
+        .where(Permission.user_id == user.user_id, Permission.permission.is_not(None))
     ).all()
     return {
         "email": user.email,
         "first_name": user.first_name,
         "last_name": user.last_name,
-        "roles": [{"asso_id": org_id, "role": role} for org_id, role in roles],
+        "roles": [{"asso_id": org_id, "asso_name": org_name, "role": role} for org_id, org_name, role in roles],
     }
