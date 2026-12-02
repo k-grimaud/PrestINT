@@ -5,7 +5,11 @@ export interface User {
   email: string
   first_name: string
   last_name: string
+  roles: { asso_id: string; role: 'org_admin' | 'org_member' | 'org_viewer' }[]
 }
+
+export const roleIn = (user: User | null, asso_id: string) =>
+  user?.roles.find((r) => r.asso_id === asso_id)?.role
 
 export interface Permission {
   asso_id: string

@@ -13,6 +13,7 @@ from fastapi import (
 )
 from pydantic import BaseModel, StringConstraints
 from sqlalchemy.orm import Session
+from sqlalchemy.sql import select
 
 from authentification.otp import OTP_LEN, request_otp, verify_otp
 from authentification.session import (
@@ -24,7 +25,7 @@ from authentification.session import (
     revoke_session,
 )
 from infra.database import get_db
-from infra.models.identity import Users
+from infra.models.identity import Permission, Users
 from mail.mailer import send_otp_mail
 
 TSP_MAIL = Annotated[
@@ -111,9 +112,18 @@ def logout(
 
 
 @router.get("/me")
-def me(user: Annotated[Users, Depends(get_current_user)]) -> dict:
+def me(
+    db: Annotated[Session, Depends(get_db)],
+    user: Annotated[Users, Depends(get_current_user)],
+) -> dict:
+    roles = db.execute(
+        select(Permission.asso_id, Permission.permission).where(
+            Permission.user_id == user.user_id, Permission.permission.is_not(None)
+        )
+    ).all()
     return {
         "email": user.email,
         "first_name": user.first_name,
         "last_name": user.last_name,
+        "roles": [{"asso_id": org_id, "role": role} for org_id, role in roles],
     }
