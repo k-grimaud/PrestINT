@@ -42,16 +42,20 @@ Fonctionnel :
 - Connexion par code reçu par mail, déconnexion, sessions
 - Limitation des demandes de code et journal d'audit
 - Migrations et import Calend'INT (associations et membres) au démarrage
-- Page d'accueil (navigation, recherche) et pages d'erreur 404 / 5xx
+- Page d'accueil (navigation, recherche) et pages d'erreur 403 / 404 / 5xx
+- Catalogue des prestations (`GET /api/service`) avec recherche et fiche détaillée
+- Chat des tickets côté backend (messages, flux temps réel, limite de 5 messages / minute)
+- Rôles par club (`org_admin`, `org_member`) et template de gestion d'une prestation (backend)
 - CI : lint et typage
 
 Reste à faire :
 
-- API des prestations (`GET /api/services` n'existe pas encore : la page d'accueil affiche « Serveur injoignable ») et contenu du catalogue
-- Demandes de prestation, tickets et machine à états
-- Gestion des droits des clubs
-- Chat et notifications
+- Accueil par club, demandes de prestation, tickets et machine à états
+- Gestion des droits (responsable de prestation, attribution des rôles) et pages côté club
+- Front du chat et du template, notifications
 - Planification (PERT / GANTT)
+
+Détail : [`docs/mvp_manquant.md`](docs/mvp_manquant.md).
 
 ### Équipe et échéance
 
@@ -174,7 +178,7 @@ Navigateur
 
 ## Modèle de données
 
-Source : `apps/backend/src/infra/models/`. `?` = colonne nullable, stéréotype = nom de la table. Notes complémentaires : [`docs/uml.md`](docs/uml.md). Le schéma décrit les modèles ; les migrations présentent encore quelques écarts (par exemple la colonne `permission.permission`, absente de la base).
+Source : `apps/backend/src/infra/models/`. `?` = colonne nullable, stéréotype = nom de la table. Notes complémentaires : [`docs/uml.md`](docs/uml.md). Le schéma décrit les modèles ; les migrations présentent encore quelques écarts (`users.is_admin` et `users.disabled_at` existent en base mais pas dans le modèle, `password_hashed` est nullable en base).
 
 ```mermaid
 classDiagram
@@ -198,7 +202,7 @@ classDiagram
         <<permission>>
         +varchar50 asso_id PK FK
         +UUID user_id PK FK
-        +varchar15 permission
+        +Role? permission
     }
     class Picture {
         <<picture>>
@@ -211,6 +215,7 @@ classDiagram
         +int list_service_id PK
         +varchar50 asso_id FK
         +varchar255 name
+        +JSONB template défaut []
         +int approximative_cost
         +varchar50 approximative_time
         +varchar255 description
@@ -226,6 +231,15 @@ classDiagram
         +timestamptz? end_at
         +varchar25 status
         +varchar255 context
+    }
+    class Message {
+        <<message>>
+        +int message_id PK
+        +int service_id FK
+        +UUID sender_id FK
+        +varchar1000 message
+        +timestamptz delivered_at défaut now()
+        +timestamptz? read_at
     }
     class UserSession {
         <<sessions>>
@@ -268,6 +282,8 @@ classDiagram
     Association "1" -- "0..*" Ongoing_Service
     Users "1" -- "0..*" Ongoing_Service : client_id
     List_Service "1" -- "0..*" Ongoing_Service : type_service_id
+    Ongoing_Service "1" -- "0..*" Message : service_id
+    Users "1" -- "0..*" Message : sender_id
     Users "1" -- "0..*" UserSession
     Users "0..1" -- "0..*" AuditEvent
 ```
@@ -278,8 +294,9 @@ classDiagram
 |---|---|
 | `identity.py` | Association, Users, Permission, Picture, List_Service, Ongoing_Service |
 | `audit.py` | UserSession, AuditEvent, RateLimit, OtpCode |
+| `messaging.py` | Message |
 
 ## Développement
 
-- Les routes backend doivent être préfixées par `/api` pour passer par le proxy. `apps/backend/src/main.py` expose `GET /api/health`, qui exécute `SELECT 1` sur la base, et les routes d'authentification (`/api/auth`).
+- Les routes backend doivent être préfixées par `/api` pour passer par le proxy. `apps/backend/src/main.py` expose `GET /api/health`, qui exécute `SELECT 1` sur la base, et les routeurs `/api/auth` (authentification), `/api/service` (catalogue, template) et `/api/tickets` (chat).
 - Les identifiants Postgres viennent de `.env` : changer les valeurs de `.env.example` avant tout déploiement.

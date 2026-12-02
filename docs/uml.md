@@ -1,6 +1,6 @@
 # UML — modèles SQLAlchemy
 
-Source : `apps/backend/src/infra/models/` (identity.py, audit.py). Toutes les classes héritent de `Base(DeclarativeBase)`.
+Source : `apps/backend/src/infra/models/` (identity.py, audit.py, messaging.py). Toutes les classes héritent de `Base(DeclarativeBase)`.
 
 ```mermaid
 classDiagram
@@ -24,7 +24,7 @@ classDiagram
         <<permission>>
         +varchar50 asso_id PK FK
         +UUID user_id PK FK
-        +varchar15 permission
+        +Role? permission
     }
     class Picture {
         <<picture>>
@@ -37,6 +37,7 @@ classDiagram
         +int list_service_id PK
         +varchar50 asso_id FK
         +varchar255 name
+        +JSONB template défaut []
         +int approximative_cost
         +varchar50 approximative_time
         +varchar255 description
@@ -52,6 +53,15 @@ classDiagram
         +timestamptz? end_at
         +varchar25 status
         +varchar255 context
+    }
+    class Message {
+        <<message>>
+        +int message_id PK
+        +int service_id FK
+        +UUID sender_id FK
+        +varchar1000 message
+        +timestamptz delivered_at défaut now()
+        +timestamptz? read_at
     }
     class UserSession {
         <<sessions>>
@@ -94,6 +104,8 @@ classDiagram
     Association "1" -- "0..*" Ongoing_Service
     Users "1" -- "0..*" Ongoing_Service : client_id
     List_Service "1" -- "0..*" Ongoing_Service : type_service_id
+    Ongoing_Service "1" -- "0..*" Message : service_id
+    Users "1" -- "0..*" Message : sender_id
     Users "1" -- "0..*" UserSession
     Users "0..1" -- "0..*" AuditEvent
 ```
@@ -104,7 +116,10 @@ classDiagram
 |---|---|
 | `identity.py` | Association, Users, Permission, Picture, List_Service, Ongoing_Service |
 | `audit.py` | UserSession, AuditEvent, RateLimit, OtpCode |
+| `messaging.py` | Message |
 
 Remarques :
 - `?` = colonne nullable. Stéréotype = nom de la table.
 - `RateLimit` et `OtpCode` sont isolées (aucune clé étrangère).
+- `Role` = `org_admin` (président), `org_member` (membre), `org_viewer` (collaborateur, sans droit pour l'instant), stocké en `varchar15` ; `null` = aucun droit.
+- `template` : liste d'étapes `{id, name, duration_days, assignee_id?}` validée par `service/template.py` (20 étapes max, ids uniques).
