@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import Cookie, Depends, HTTPException
-from sqlalchemy import func, select, update
+from sqlalchemy import exists, func, select, update
 from sqlalchemy.orm import Session
 
 from infra.database import get_db
@@ -46,6 +46,28 @@ def get_current_user(
         raise HTTPException(401)
 
     return user
+
+
+def is_login(
+    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[str | None, Cookie()] = None,
+) -> bool:
+    try:
+        session_id = uuid.UUID(session)
+    except (TypeError, ValueError):
+        return False
+
+    return bool(
+        db.scalar(
+            select(
+                exists().where(
+                    UserSession.id == session_id,
+                    UserSession.revoked_at.is_(None),
+                    UserSession.expires_at > func.now(),
+                )
+            )
+        )
+    )
 
 
 def revoke_session(db: Session, session_id: uuid.UUID):
