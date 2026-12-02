@@ -63,7 +63,7 @@ def check_access(db: Session, ticket_id: int, user: Users) -> Ongoing_Service:
 @router.post("/{ticket_id}/messages", status_code=204)
 def send_message(ticket_id: int, body: MessageIn, db: DB, user: CurrentUser) -> None:
     ticket = check_access(db, ticket_id, user)
-    if hit_rate_limit(db, f"chat:user{user.user_id}", *CHAT_MESSAGES_PER_USER):
+    if hit_rate_limit(db, f"chat:user:{user.user_id}", *CHAT_MESSAGES_PER_USER):
         raise HTTPException(429)
 
     db.add(
