@@ -1,11 +1,13 @@
 export const API = import.meta.env.VITE_API_URL ?? '/api'
 
+export type Role = 'org_admin' | 'org_member' | 'org_viewer'
+
 export interface User {
   user_id: string
   email: string
   first_name: string
   last_name: string
-  roles: { asso_id: string; role: 'org_admin' | 'org_member' | 'org_viewer' }[]
+  roles: { asso_id: string; asso_name: string, role: Role }[]
 }
 
 export const roleIn = (user: User | null, asso_id: string) =>
