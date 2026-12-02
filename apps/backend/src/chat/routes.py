@@ -1,6 +1,7 @@
 import asyncio
 import time
 from collections.abc import AsyncIterable
+from datetime import timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -10,6 +11,9 @@ from pydantic import BaseModel, StringConstraints
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from authentification.otp import (
+    hit_rate_limit,
+)
 from authentification.session import get_current_user
 from infra.database import SessionLocal, get_db
 from infra.models.identity import Ongoing_Service, Permission, Users
@@ -20,6 +24,7 @@ from infra.models.messaging import Message
 
 router = APIRouter(prefix="/api/tickets", tags=["chat"])
 
+CHAT_MESSAGES_PER_USER = (5, timedelta(seconds=1))  # 5 messages per users per seconds
 STREAM_LIFETIME = 300  # seconds
 DB = Annotated[Session, Depends(get_db)]
 CurrentUser = Annotated[Users, Depends(get_current_user)]
@@ -39,6 +44,7 @@ def check_access(db: Session, ticket_id: int, user: Users) -> Ongoing_Service:
     """
     Returns the ticket if the user is allowed to see it, otherwise raises a 404.
     """
+
     ticket = db.get(Ongoing_Service, ticket_id)
     if ticket is None:
         raise HTTPException(status_code=404)
@@ -62,63 +68,52 @@ def check_access(db: Session, ticket_id: int, user: Users) -> Ongoing_Service:
 @router.post("/{ticket_id}/messages", status_code=204)
 def send_message(ticket_id: int, body: MessageIn, db: DB, user: CurrentUser) -> None:
     ticket = check_access(db, ticket_id, user)
+    if hit_rate_limit(db, f"chat:user{user.user_id}", *CHAT_MESSAGES_PER_USER):
+        raise HTTPException(429)
 
-    new_message = Message(
-        service_id=ticket.service_id,
-        sender_id=user.user_id,
-        message=body.message,
+    db.add(
+        Message(
+            service_id=ticket.service_id, sender_id=user.user_id, message=body.message
+        )
     )
-    db.add(new_message)
+
     db.commit()
+
+
+def fetch_messages(db: Session, ticket_id: int, last_id: int = 0) -> list[dict]:
+    """
+    Returns the list of messages which ids are greater than last_id (all the messages by default with last_id=0)
+    """
+    messages = db.scalars(
+        select(Message)
+        .where(Message.service_id == ticket_id, Message.message_id > last_id)
+        .order_by(Message.message_id)
+    )
+
+    return [
+        {
+            "id": m.message_id,
+            "sender_id": str(m.sender_id),
+            "message": m.message,
+            "date": m.delivered_at.isoformat(),
+        }
+        for m in messages
+    ]
 
 
 @router.get("/{ticket_id}/messages")
 def list_messages(ticket_id: int, db: DB, user: CurrentUser) -> list[dict]:
-    ticket = check_access(db, ticket_id, user)
-
-    # All messages of this ticket, oldest first
-    messages = db.scalars(
-        select(Message)
-        .where(Message.service_id == ticket.service_id)
-        .order_by(Message.message_id)
-    ).all()
-
-    result = []
-    for m in messages:
-        result.append(
-            {
-                "id": m.message_id,
-                "sender_id": str(m.sender_id),
-                "message": m.message,
-                "date": m.delivered_at.isoformat(),
-            }
-        )
-    return result
+    check_access(db, ticket_id, user)
+    return fetch_messages(db, ticket_id)
 
 
-def get_messages_after(ticket_id: int, last_id: int) -> list[dict]:
+def messages_after(ticket_id: int, last_id: int) -> list[dict]:
     """
     Returns the messages of a ticket with an id bigger than last_id.
     Uses its own short database session (see the explanation below).
     """
-    with SessionLocal() as db:
-        messages = db.scalars(
-            select(Message)
-            .where(Message.service_id == ticket_id, Message.message_id > last_id)
-            .order_by(Message.message_id)
-        ).all()
-
-        result = []
-        for m in messages:
-            result.append(
-                {
-                    "id": m.message_id,
-                    "sender_id": str(m.sender_id),
-                    "message": m.message,
-                    "date": m.delivered_at.isoformat(),
-                }
-            )
-        return result
+    with SessionLocal() as db:  # Opens a fresh session (5 minutes life span) every turn
+        return fetch_messages(db, ticket_id, last_id)
 
 
 @router.get("/{ticket_id}/messages/stream", response_class=EventSourceResponse)
@@ -134,7 +129,7 @@ async def stream_messages(
 
     while time.monotonic() < end_time:
         new_messages = await run_in_threadpool(
-            get_messages_after, ticket_id, last_event_id
+            messages_after, ticket_id, last_event_id
         )
 
         for msg in new_messages:
