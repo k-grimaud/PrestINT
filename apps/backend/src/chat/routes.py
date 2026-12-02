@@ -105,7 +105,7 @@ def list_messages(ticket_id: int, db: DB, user: CurrentUser) -> list[dict]:
 def messages_after(ticket_id: int, last_id: int) -> list[dict]:
     """
     Returns the messages of a ticket with an id bigger than last_id.
-    Uses its own short database session (see the explanation below).
+    Uses its own short database session.
     """
     with (
         SessionLocal() as db
