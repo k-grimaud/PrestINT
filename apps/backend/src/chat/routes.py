@@ -1,31 +1,26 @@
-# chat/routes.py
+import asyncio
+import time
+from collections.abc import AsyncIterable
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi.concurrency import run_in_threadpool
+from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, StringConstraints
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from authentification.session import get_current_user
-from infra.database import get_db
+from infra.database import SessionLocal, get_db
 from infra.models.identity import Ongoing_Service, Permission, Users
 from infra.models.messaging import Message
 
-import asyncio
-import time
-from collections.abc import AsyncIterable
-
-from fastapi import Header
-from fastapi.concurrency import run_in_threadpool
-from fastapi.sse import EventSourceResponse, ServerSentEvent
-
-from infra.database import SessionLocal
-
 # 1 request per second per user
-#cookie
+# cookie
 
 router = APIRouter(prefix="/api/tickets", tags=["chat"])
 
+STREAM_LIFETIME = 300  # seconds
 DB = Annotated[Session, Depends(get_db)]
 CurrentUser = Annotated[Users, Depends(get_current_user)]
 
@@ -57,7 +52,7 @@ def check_access(db: Session, ticket_id: int, user: Users) -> Ongoing_Service:
             Permission.asso_id == ticket.asso_id,
         )
     )
-    
+
     if permission is not None:
         return ticket
 
@@ -73,8 +68,8 @@ def send_message(ticket_id: int, body: MessageIn, db: DB, user: CurrentUser) -> 
         sender_id=user.user_id,
         message=body.message,
     )
-    db.add(new_message)  # prepare the new row
-    db.commit()  # actually save it in the database
+    db.add(new_message)
+    db.commit()
 
 
 @router.get("/{ticket_id}/messages")
@@ -99,8 +94,6 @@ def list_messages(ticket_id: int, db: DB, user: CurrentUser) -> list[dict]:
             }
         )
     return result
-
-    STREAM_LIFETIME = 300  # seconds
 
 
 def get_messages_after(ticket_id: int, last_id: int) -> list[dict]:

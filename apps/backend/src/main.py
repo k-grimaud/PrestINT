@@ -6,6 +6,7 @@ from sqlalchemy import text
 
 from authentification.routes import router as auth_router
 from authentification.session import get_current_user
+from chat.routes import router as chat_router
 from infra.database import engine
 from infra.models.audit import AuditEvent, OtpCode, RateLimit, UserSession
 from infra.models.identity import (
@@ -15,10 +16,7 @@ from infra.models.identity import (
     Picture,
     Users,
 )
-from infra.models.messaging import Message
 from service.routes import router as service_router
-
-from chat.routes import router as chat_router
 
 app = FastAPI(openapi_url="/openapi.json" if os.getenv("DEV_DOCS") else None)
 app.include_router(auth_router)
