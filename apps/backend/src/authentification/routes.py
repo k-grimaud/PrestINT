@@ -125,5 +125,8 @@ def me(
         "email": user.email,
         "first_name": user.first_name,
         "last_name": user.last_name,
-        "roles": [{"asso_id": org_id, "asso_name": org_name, "role": role} for org_id, org_name, role in roles],
+        "roles": [
+            {"asso_id": org_id, "asso_name": org_name, "role": role}
+            for org_id, org_name, role in roles
+        ],
     }
