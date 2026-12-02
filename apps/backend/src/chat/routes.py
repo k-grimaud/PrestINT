@@ -11,11 +11,11 @@ from pydantic import BaseModel, StringConstraints
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from authentification.otp import hit_rate_limit
 from authentification.session import get_current_user
 from infra.database import SessionLocal, get_db
 from infra.models.identity import Ongoing_Service, Permission, Users
 from infra.models.messaging import Message
+from infra.rate_limit import hit_rate_limit
 
 router = APIRouter(prefix="/api/tickets", tags=["chat"])
 
