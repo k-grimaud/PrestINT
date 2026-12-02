@@ -40,6 +40,17 @@ export interface Ongoing_Service {
   context: string
 }
 
+export interface List_Detailed_Service {
+    list_detailled_service_id: number
+    asso_id: string
+    asso_name: string
+    name: string
+    approximative_cost: number
+    approximative_time: string
+    description: string
+    path: string
+}
+
 export function get(path: string) {
   return fetch(`${API}${path}`)
 }
@@ -58,3 +69,4 @@ export async function fetchMe(): Promise<User | null> {
   if (!res.ok) throw new Error('GET /auth/me failed', { cause: res.status })
   return res.json()
 }
+

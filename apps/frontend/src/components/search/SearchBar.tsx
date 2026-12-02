@@ -3,7 +3,7 @@ function SearchBar({ value, onChange }: { value: string; onChange: (v: string) =
     <input
       className="search"
       type="text"
-      placeholder="Rechercher une prestation ou un club"
+      placeholder="Rechercher une prestation"
       value={value}
       onChange={(e) => onChange(e.target.value)}
     />
