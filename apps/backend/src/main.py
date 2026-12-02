@@ -6,6 +6,7 @@ from sqlalchemy import text
 
 from authentification.routes import router as auth_router
 from authentification.session import get_current_user
+from chat.routes import router as chat_router
 from infra.database import engine
 from infra.models.audit import AuditEvent, OtpCode, RateLimit, UserSession
 from infra.models.identity import (
@@ -20,6 +21,8 @@ from service.routes import router as service_router
 app = FastAPI(openapi_url="/openapi.json" if os.getenv("DEV_DOCS") else None)
 app.include_router(auth_router)
 app.include_router(service_router)
+app.include_router(chat_router)
+
 
 # If DEV_DOCS is set to 1 then a PSQL admin panel is built
 if os.getenv("DEV_DOCS"):

@@ -20,8 +20,8 @@ from authentification.session import (
     SESSION_TTL,
     create_session,
     get_current_user,
-    revoke_session,
     is_login,
+    revoke_session,
 )
 from infra.database import get_db
 from infra.models.identity import Users
