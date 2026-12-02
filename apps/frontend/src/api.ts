@@ -51,17 +51,19 @@ export interface List_Detailed_Service {
     path: string
 }
 
-export function get(path: string) {
-  return fetch(`${API}${path}`)
-}
-
-export function post(path: string, body?: object) {
+export function request(method: string, path: string, body?: object) {
   return fetch(`${API}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   })
 }
+
+export const get = (path: string) => request('GET', path)
+export const post = (path: string, body?: object) => request('POST', path, body)
+export const put = (path: string, body: object) => request('PUT', path, body)
+export const patch = (path: string, body: object) => request('PATCH', path, body)
+export const del = (path: string) => request('DELETE', path)
 
 export async function fetchMe(): Promise<User | null> {
   const res = await fetch(`${API}/auth/me`)
@@ -69,4 +71,3 @@ export async function fetchMe(): Promise<User | null> {
   if (!res.ok) throw new Error('GET /auth/me failed', { cause: res.status })
   return res.json()
 }
-
