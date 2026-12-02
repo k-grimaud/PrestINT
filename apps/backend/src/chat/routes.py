@@ -19,7 +19,7 @@ from infra.models.messaging import Message
 
 router = APIRouter(prefix="/api/tickets", tags=["chat"])
 
-CHAT_MESSAGES_PER_USER = (5, timedelta(minutes=1))  # 5 messages per users per seconds
+CHAT_MESSAGES_PER_USER = (5, timedelta(minutes=1))  # 5 messages per users per minutes
 STREAM_LIFETIME = 300  # seconds
 DB = Annotated[Session, Depends(get_db)]
 CurrentUser = Annotated[Users, Depends(get_current_user)]
