@@ -11,16 +11,11 @@ from pydantic import BaseModel, StringConstraints
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from authentification.otp import (
-    hit_rate_limit,
-)
+from authentification.otp import hit_rate_limit
 from authentification.session import get_current_user
 from infra.database import SessionLocal, get_db
 from infra.models.identity import Ongoing_Service, Permission, Users
 from infra.models.messaging import Message
-
-# 1 request per second per user
-# cookie
 
 router = APIRouter(prefix="/api/tickets", tags=["chat"])
 
@@ -112,7 +107,9 @@ def messages_after(ticket_id: int, last_id: int) -> list[dict]:
     Returns the messages of a ticket with an id bigger than last_id.
     Uses its own short database session (see the explanation below).
     """
-    with SessionLocal() as db:  # Opens a fresh session (5 minutes life span) every turn
+    with (
+        SessionLocal() as db
+    ):  # Opens a fresh session (5 minutes life span for the stream) every turn
         return fetch_messages(db, ticket_id, last_id)
 
 
@@ -128,9 +125,7 @@ async def stream_messages(
     end_time = time.monotonic() + STREAM_LIFETIME
 
     while time.monotonic() < end_time:
-        new_messages = await run_in_threadpool(
-            messages_after, ticket_id, last_event_id
-        )
+        new_messages = await run_in_threadpool(messages_after, ticket_id, last_event_id)
 
         for msg in new_messages:
             last_event_id = msg["id"]
