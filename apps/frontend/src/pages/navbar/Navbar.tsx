@@ -1,29 +1,31 @@
-export type Page = 'services' | 'account'
-
 type NavbarProps = {
-  page: Page
+  path: string
   isLogged: boolean
-  onNavigate: (page: Page) => void
+  onNavigate: (to: string) => void
 }
 
-function Navbar({ page, isLogged, onNavigate }: NavbarProps) {
+function Navbar({ path, isLogged, onNavigate }: NavbarProps) {
+  const tab = (href: string, label: string, active: boolean) => (
+    <a
+      href={href}
+      className={active ? 'tab active' : 'tab'}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey) return
+        e.preventDefault()
+        onNavigate(href)
+      }}
+    >
+      {label}
+    </a>
+  )
   return (
     <nav className="navbar">
       <b>PrestINT</b>
-      <button
-        className={page === 'services' ? 'tab active' : 'tab'}
-        onClick={() => onNavigate('services')}
-      >
-        Prestations
-      </button>
-      <button
-        className={page === 'account' ? 'tab active' : 'tab'}
-        onClick={() => onNavigate('account')}
-      >
-        {isLogged ? 'Compte' : 'Connexion'}
-      </button>
+      {tab('/services', 'Prestations', path === '/' || path === '/services')}
+      {tab('/account', isLogged ? 'Compte' : 'Connexion', path === '/account')}
     </nav>
   )
+  window.scrollTo(0,0)
 }
 
 export default Navbar
