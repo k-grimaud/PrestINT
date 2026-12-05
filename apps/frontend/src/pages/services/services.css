@@ -10,8 +10,8 @@
   position: relative;
   background: #fff;
   color: #000;
-  padding: 1.5rem;
-  border-radius: 8px;
+  padding: 2rem;
+  border-radius: 10px;
   max-width: min(32rem, 90vw);
   max-height: 80vh;
   overflow-y: auto;
@@ -24,4 +24,46 @@
   border: none;
   font-size: 1.5rem;
   cursor: pointer;
+}
+
+.modal-image {
+  display: block;
+  width: 100%;
+  max-width: 10rem;
+  height: auto;
+  margin: 0.75rem auto;
+  border-radius: 6px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+}
+
+.btn-primary {
+  background: #1e3a8a;
+  text-align: right;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: #1a3190;
+  box-shadow: 0 2px 8px rgba(15, 31, 92, 0.3);
+}
+
+.btn-primary:focus-visible {
+  outline: 3px solid #8fa8ff;
+  outline-offset: 2px;
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

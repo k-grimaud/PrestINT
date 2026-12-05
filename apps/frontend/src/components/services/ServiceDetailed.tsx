@@ -13,6 +13,8 @@ function ServiceDetail({ service, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  service.path = 'logo_' + service.asso_name.toLowerCase() + '.png'
+
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div
@@ -27,9 +29,22 @@ function ServiceDetail({ service, onClose }: Props) {
         </button>
         <h3 id="service-title">{service.name}</h3>
         <p><strong>{service.asso_name}</strong></p>
+        <img
+            className="modal-image"
+            src={service.path}
+            width={80}
+            height={45}
+            loading="lazy"
+            onError={(e) => (e.currentTarget.style.display = 'none')}
+          />
         <p>{service.description}</p>
         <p>Coût approximatif : {service.approximative_cost} €</p>
         <p>Préavis approximative : {service.approximative_time}</p>
+        <div className="modal-actions">
+          <button type="button" className="btn-primary" onClick={onClose} aria-label="Créer une demande de prestation">
+            Créer une demande de prestation
+          </button>
+        </div>
       </div>
     </div>
   )
