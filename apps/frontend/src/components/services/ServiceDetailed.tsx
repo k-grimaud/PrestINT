@@ -13,7 +13,13 @@ function ServiceDetail({ service, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  service.path = 'logo_' + service.asso_name.toLowerCase() + '.png'
+  const slug = service.asso_name
+    .normalize('NFD')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+
+
+  const logo = service.path || `/logo_${slug}.png`
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -30,12 +36,13 @@ function ServiceDetail({ service, onClose }: Props) {
         <h3 id="service-title">{service.name}</h3>
         <p><strong>{service.asso_name}</strong></p>
         <img
-            className="modal-image"
-            src={service.path}
-            width={80}
-            height={45}
-            loading="lazy"
-            onError={(e) => (e.currentTarget.style.display = 'none')}
+          className="modal-image"
+          src={logo}
+          width={80}
+          height={80}
+          loading="lazy"
+          alt=""
+          onError={(e) => (e.currentTarget.style.display = 'none')}
           />
         <p>{service.description}</p>
         <p>Coût approximatif : {service.approximative_cost} €</p>

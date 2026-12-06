@@ -10,7 +10,7 @@ export interface ClubsData {
 export const members: ClubsData[] = [{
     name: "BDA",
     type: "Asso",
-    logo: "/.../logo_bda.png",
+    logo: "/logo_bda.png",
     description: "description...",
     links: ["https://bda-imtbs-tsp.fr/clubs"],
 }
