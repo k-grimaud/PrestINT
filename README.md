@@ -141,7 +141,39 @@ curl -k https://prestint.localhost/api/health   # → {"db":1}
 > docker restart prestint-backend-1 prestint-caddy-1
 > ```
 >
+> Ou : `make network_fix` (voir [Script de démo et Makefile](#script-de-démo-et-makefile)).
+>
 > Attendre une quinzaine de secondes que le backend redémarre. À refaire après chaque recréation des conteneurs (`down` puis `up`, `up --build`) ; `docker compose stop` / `start` conservent les réseaux. Mettre à jour Docker Desktop corrige le problème durablement.
+
+### Script de démo et Makefile
+
+#### Script de démo
+
+```sh
+./demo_run.sh
+```
+
+Le script lance toute la stack pour une démo, dans l'ordre :
+
+1. `docker compose up -d --build` : construit les images et démarre les conteneurs ;
+2. `make network_fix` : reconnecte les réseaux qui manquent (voir ci-dessous) ;
+3. attend que `https://prestint.localhost/api/health` réponde, au lieu des quinze secondes d'attente à l'aveugle ;
+4. ouvre Mailpit (https://mail.prestint.localhost), puis l'application (https://prestint.localhost).
+
+Il faut `make` et `curl`. La commande `open` n'existe que sur macOS.
+
+#### Makefile
+
+Pourquoi : avec certaines versions de Docker, un conteneur est parfois créé sans l'un de ses réseaux, sans aucune erreur (voir la note « Réseaux ignorés silencieusement » ci-dessus). Le problème revient à chaque recréation des conteneurs. Il fallait donc retaper la boucle `docker network connect` après chaque `up --build`. Le Makefile la garde à un seul endroit, la cible `network_fix`, et les autres cibles reprennent les commandes compose habituelles :
+
+| Commande | Effet |
+|---|---|
+| `make up` | `docker compose up -d` |
+| `make build` | `docker compose up -d --build` |
+| `make down` | `docker compose down` |
+| `make down V=1` | `docker compose down -v` : supprime aussi les volumes, donc réinitialise la base et les certificats de Caddy |
+| `make network_fix` | reconnecte `backend` et `caddy` à leurs réseaux (les erreurs « already exists » sont masquées), puis les redémarre |
+| `make demo_up` | `make up`, puis `make network_fix` |
 
 ## Schéma de la stack
 
