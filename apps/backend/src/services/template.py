@@ -1,7 +1,7 @@
 from uuid import UUID
+from typing import Annotated
 
-from pydantic import BaseModel, Field, model_validator
-
+from pydantic import BaseModel, Field, model_validator, StringConstraints
 
 class Step(BaseModel):
     id: int
@@ -24,3 +24,29 @@ class Template(BaseModel):
             raise ValueError("step ids must be unique")
 
         return self
+
+class List_Detailed_Service(BaseModel):
+    list_detailled_service_id: int
+    asso_id: str
+    asso_name: str
+    name: str
+    approximative_cost: int
+    approximative_time: str
+    description: str
+    path: str
+
+class NewRequest(BaseModel):
+    comment: str = Field(default="", max_length=512)
+
+
+
+class ServiceIn(BaseModel):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
+    approximative_cost: Annotated[int, Field(ge=0)]
+    approximative_time: Annotated[str, StringConstraints(max_length=50)]
+    description: str
+    path: Annotated[str, StringConstraints(max_length=512)] = ""
+
+
+class ServiceCreate(ServiceIn):
+    asso_id: str
