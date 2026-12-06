@@ -16,7 +16,7 @@ from infra.models.identity import (
     Picture,
     Users,
 )
-from service.routes import router as service_router
+from services.routes import router as service_router
 
 app = FastAPI(openapi_url="/openapi.json" if os.getenv("DEV_DOCS") else None)
 app.include_router(auth_router)

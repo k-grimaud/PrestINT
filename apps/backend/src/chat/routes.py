@@ -17,7 +17,7 @@ from infra.models.identity import Ongoing_Service, Permission, Status, Users, Li
 from infra.models.messaging import Message
 from infra.rate_limit import hit_rate_limit
 
-from service.services import EDIT_ROLES, get_user_role
+from services.services import EDIT_ROLES, get_user_role
 
 router = APIRouter(prefix="/api/tickets", tags=["chat"])
 
