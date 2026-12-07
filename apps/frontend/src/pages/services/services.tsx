@@ -55,7 +55,8 @@ function Services() {
 
   const text = search.toLowerCase()
   const results = services.filter((service) =>
-    service.name.toLowerCase().includes(text)
+    service.name.toLowerCase().includes(text) ||
+    service.asso_name.toLowerCase().includes(text)
   )
 
   const selected = services.find((s) => s.list_detailled_service_id === selectedId) ?? null

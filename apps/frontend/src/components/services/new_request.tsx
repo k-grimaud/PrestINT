@@ -20,8 +20,9 @@ function NewRequest({ service_id }: { service_id: number }) {
 
   return (
     <>
-      <button onClick={() => {setOpen(true) ; setMessage('')}}> Request </button>
-
+    <div className="modal-actions">
+      <button type="button" className="btn-primary" onClick={() => {setOpen(true) ; setMessage('')}} aria-label="Créer une demande de prestation">Créer une demande de prestation</button>
+    </div>
       {open && (
         <dialog open>
           <textarea

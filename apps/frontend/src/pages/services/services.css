@@ -25,3 +25,34 @@
   font-size: 1.5rem;
   cursor: pointer;
 }
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+}
+
+.btn-primary {
+  background: #1e3a8a;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: #1a2180;
+  box-shadow: 0 2px 8px rgba(15, 31, 92, 0.3);
+}
+
+.btn-primary:focus-visible {
+  outline: 3px solid #8fa8ff;
+  outline-offset: 2px;
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
