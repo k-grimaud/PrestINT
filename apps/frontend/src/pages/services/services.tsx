@@ -6,7 +6,6 @@ import SearchBar from '../../components/search/SearchBar.tsx'
 import ServiceList from '../../components/services/ServiceList.tsx'
 import ServiceDetail from '../../components/services/ServiceDetailed.tsx'
 
-
 function Services() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -77,7 +76,7 @@ function Services() {
           )}
 
           {selected && (
-            <ServiceDetail service={selected} onClose={() => setSelectedId(null)} />
+            <ServiceDetail service={selected} isLogin={isLogin} onClose={() => setSelectedId(null)} />
           )}
       {busy && <p>Chargement…</p>}
       {error && <p>{error}</p>}
