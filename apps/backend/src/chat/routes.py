@@ -172,11 +172,10 @@ def change_status(ticket_id: int, body: StatusIn, user: CurrentUser, db: DB) -> 
         raise HTTPException(409)
 
     ticket.status = body.status
-    if ticket.status == "cloturee":
-        ticket.end_at = None
-    ticket.status = body.status
     if body.status == "cloturee":
         ticket.end_at = func.now()
+    else:
+        ticket.status = None
     db.commit()
 
 @router.delete("/{ticket_id}", status_code=204) # client side
