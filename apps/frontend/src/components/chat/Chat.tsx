@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { API, post } from '../../api.ts'
+import { API, get, post } from '../../api.ts'
 
 type Message = {
   id: number
@@ -18,7 +18,18 @@ function Chat({ ticket_id, user_id }: Props) {
   const [messages, setMessages] = useState<Message[]>([])
   const [text, setText] = useState('')
   const [error, setError] = useState('')
+  const [closed, setClosed] = useState(false)
 
+
+  useEffect(() => {
+    get(`/tickets/${ticket_id}`).then(async (res) => {
+      if (res.ok) {
+        const ticket = await res.json()
+        setClosed(ticket.status === 'cloturee' || ticket.status === 'refusee')
+      }
+    })
+  }, [ticket_id])
+ 
   useEffect(() => {
     const source = new EventSource(`${API}/tickets/${ticket_id}/messages/stream`)
 
@@ -39,6 +50,8 @@ function Chat({ ticket_id, user_id }: Props) {
       setText('')
     } else if (res.status === 429) {
       setError('Too many messages, wait a bit.')
+    } else if (res.status === 409) {
+      setClosed(true)
     } else {
       setError('Message not sent.')
     }

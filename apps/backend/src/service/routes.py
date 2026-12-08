@@ -1,14 +1,17 @@
+from datetime import timedelta
+
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from authentification.session import get_current_user
+from infra.rate_limit import hit_rate_limit
 from infra.database import get_db
 from infra.models.identity import Association, List_Service, Ongoing_Service, Users
 from service.services import EDIT_ROLES, READ_ROLES, get_user_role
-from service.template import List_Detailed_Service, NewRequest, ServiceCreate, Template
+from service.template import List_Detailed_Service, NewRequest, ServiceCreate, ServiceIn, Template
 
 DB = Annotated[Session, Depends(get_db)]
 CurrentUser = Annotated[Users, Depends(get_current_user)]
@@ -42,12 +45,17 @@ router = APIRouter(prefix="/api/service", tags=["service"])
 
 
 @router.get("", response_model=list[List_Detailed_Service])
-def get_services(db: DB, asso_id: str | None = None):
+def get_services(db: DB, asso_id: str | None = None, show_archived: bool = False):
     request = select(List_Service, Association.name.label("asso_name")).join(
         Association, List_Service.asso_id == Association.asso_id
     )
+    if not show_archived:
+        request = request.where(List_Service.archived.is_(False))
+    
     if asso_id:
         request = request.where(List_Service.asso_id == asso_id)
+
+    used = set(db.scalars(select(Ongoing_Service.type_service_id)).all()) #is there requests for this service
 
     return [
         List_Detailed_Service(
@@ -59,6 +67,8 @@ def get_services(db: DB, asso_id: str | None = None):
             approximative_time=s.approximative_time,
             description=s.description,
             path=s.path,
+            has_requests=s.list_service_id in used,
+            archived=s.archived,
         )
         for s, asso_name in db.execute(request).all()
     ]
@@ -77,8 +87,11 @@ def put_template(service: ServiceEditor, body: Template, db: DB) -> None:
 @router.post("/{list_service_id}/request", status_code=201)
 def request_service(list_service_id: int, body: NewRequest, user: CurrentUser, db: DB):
     service = db.get(List_Service, list_service_id)
-    if service is None:
+    if service is None or service.archived:
         raise HTTPException(404)
+
+    if hit_rate_limit(db, f"request:user:{user.user_id}", 5, timedelta(hours=1)):
+        raise HTTPException(429)    
 
     new_request = Ongoing_Service(
         asso_id=service.asso_id,
@@ -124,3 +137,35 @@ def get_ongoing(service: ServiceReader, db: DB) -> list[dict]:
         }
         for o in db.scalars(query)
     ]
+
+@router.delete("/{list_service_id}", status_code=204)
+def delete_service(service: ServiceEditor, db: DB) -> None:
+    request = db.scalars(
+        select(Ongoing_Service).where(
+            Ongoing_Service.type_service_id == service.list_service_id
+        )
+    ).first()
+    if request is not None:
+        raise HTTPException(409)
+
+    db.delete(service)
+    db.commit()
+
+@router.post("/{list_service_id}/archive", status_code=204)
+def archive_service(service: ServiceEditor, db: DB) -> None:
+    service.archived = True
+    db.commit()
+
+@router.post("/{list_service_id}/unarchive", status_code=204)
+def unarchive_service(service: ServiceEditor, db: DB) -> None:
+    service.archived = False
+    db.commit()
+
+@router.put("/{list_service_id}", status_code=204)
+def edit_service(service: ServiceEditor, body: ServiceIn, db: DB) -> None:
+    service.name = body.name
+    service.approximative_cost = body.approximative_cost
+    service.approximative_time = body.approximative_time
+    service.description = body.description
+    service.path = body.path
+    db.commit()

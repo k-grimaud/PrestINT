@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, StringConstraints
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from authentification.session import get_current_user
@@ -28,9 +28,9 @@ CurrentUser = Annotated[Users, Depends(get_current_user)]
 
 TRANSITIONS: dict[str, set[str]] = {
     "demande": {"acceptee", "refusee"},
-    "acceptee": {"cloturee"},
+    "acceptee": {"cloturee", "demande"},
+    "cloturee": {"acceptee"},
 }
-
 
 class StatusIn(BaseModel):
     status: Status
@@ -165,6 +165,10 @@ async def stream_messages(
         await asyncio.sleep(1)
 
 
+@router.get("/{ticket_id}")
+def get_ticket(ticket_id: int, db: DB, user: CurrentUser) -> dict:
+    ticket = check_access(db, ticket_id, user)
+    return {"status": ticket.status}
 
 @router.patch("/{ticket_id}", status_code=204)
 def change_status(ticket_id: int, body: StatusIn, user: CurrentUser, db: DB) -> None:
@@ -175,6 +179,21 @@ def change_status(ticket_id: int, body: StatusIn, user: CurrentUser, db: DB) -> 
         raise HTTPException(409)
 
     ticket.status = body.status
+    if ticket.status == "cloturee":
+        ticket.end_at = None
+    ticket.status = body.status
     if body.status == "cloturee":
         ticket.end_at = func.now()
+    db.commit()
+
+@router.delete("/{ticket_id}", status_code=204) # client side
+def delete_ticket(ticket_id: int, user: CurrentUser, db: DB) -> None:
+    ticket = db.get(Ongoing_Service, ticket_id)
+    if ticket is None or ticket.client_id != user.user_id:
+        raise HTTPException(404)
+    if ticket.status != "demande":
+        raise HTTPException(409)
+
+    db.execute(delete(Message).where(Message.service_id == ticket.service_id))
+    db.delete(ticket)
     db.commit()

@@ -31,26 +31,36 @@ function Requests({ id, onNavigate }: { id: number; onNavigate: (to: string) => 
   return (
     <>
       <h2>Requests</h2>
-      {error && <p>{error}</p>}
+      {error && <p className="login-error">{error}</p>}
+      {requests.length === 0 && !error && <p className="empty">No requests yet.</p>}
 
-      {requests.map((r) => (
-        <div key={r.service_id}>
-          <p>{r.context}</p>
-          <p>{r.status}</p>
+      <div className="boxes">
+        {requests.map((r) => (
+          <div key={r.service_id}>
+            <p>{r.context}</p>
+            <p className={'status ' + r.status}>{r.status}</p>
 
-          <button onClick={() => onNavigate(`/ticket/${r.service_id}`)}>Chat</button>
-
-          {r.status === 'demande' && (
-            <>
-              <button onClick={() => changeStatus(r.service_id, 'acceptee')}>Accept</button>
-              <button onClick={() => changeStatus(r.service_id, 'refusee')}>Refuse</button>
-            </>
-          )}
-          {r.status === 'acceptee' && (
-            <button onClick={() => changeStatus(r.service_id, 'cloturee')}>Close</button>
-          )}
-        </div>
-      ))}
+            <div className="actions">
+              <button className="counter" onClick={() => onNavigate(`/ticket/${r.service_id}`)}>Chat</button>
+              {r.status === 'demande' && (
+                <>
+                  <button className="counter" onClick={() => changeStatus(r.service_id, 'acceptee')}>Accept</button>
+                  <button className="counter" onClick={() => changeStatus(r.service_id, 'refusee')}>Refuse</button>
+                </>
+              )}
+              {r.status === 'acceptee' && (
+                <>
+                  <button className="counter" onClick={() => changeStatus(r.service_id, 'cloturee')}>Close</button>
+                  <button className="counter" onClick={() => changeStatus(r.service_id, 'demande')}>Cancel acceptance</button>
+                </>
+              )}
+              {r.status === 'cloturee' && (
+                <button className="counter" onClick={() => changeStatus(r.service_id, 'acceptee')}>Reopen</button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
     </>
   )
 }
