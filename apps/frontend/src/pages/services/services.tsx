@@ -6,7 +6,7 @@ import SearchBar from '../../components/search/SearchBar.tsx'
 import ServiceList from '../../components/services/ServiceList.tsx'
 import ServiceDetail from '../../components/services/ServiceDetailed.tsx'
 
-function Services() {
+function Services({ asso_id }: { asso_id?: string }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [services, setServices] = useState<List_Detailed_Service[]>([])
@@ -28,12 +28,12 @@ function Services() {
       setBusy(false)
     }
   }
-  
+
   async function services_data() {
     setBusy(true)
     setError('')
     try {
-      const res = await get(`/service`)
+      const res = await get(asso_id ? `/service?asso_id=${encodeURIComponent(asso_id)}` : '/service')
       if (!res.ok) throw new Error('Erreur serveur')
       const data: List_Detailed_Service[] = await res.json()
       setServices(data)
@@ -59,7 +59,7 @@ function Services() {
 
   return (
     <>
-      <h2>Prestations des clubs de l'INT</h2>
+      <h2>{asso_id ? services[0]?.asso_name ?? 'Club' : "Prestations des clubs de l'INT"}</h2>
       <SearchBar value={search} onChange={setSearch} />
           {error ? (
             <p>{error}</p>
@@ -71,7 +71,6 @@ function Services() {
             <ServiceDetail service={selected} isLogin={isLogin} onClose={() => setSelectedId(null)} />
           )}
       {busy && <p>Chargement…</p>}
-      {error && <p>{error}</p>}
 
       <section id="spacer"></section>
     </>
