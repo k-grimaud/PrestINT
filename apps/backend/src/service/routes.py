@@ -51,11 +51,11 @@ def get_services(db: DB, asso_id: str | None = None, show_archived: bool = False
     )
     if not show_archived:
         request = request.where(List_Service.archived.is_(False))
-    
+
     if asso_id:
         request = request.where(List_Service.asso_id == asso_id)
 
-    used = set(db.scalars(select(Ongoing_Service.type_service_id)).all()) #is there requests for this service
+    used = set(db.scalars(select(Ongoing_Service.type_service_id).distinct()).all()) #is there requests for this service
 
     return [
         List_Detailed_Service(
