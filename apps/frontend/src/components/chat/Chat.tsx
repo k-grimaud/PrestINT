@@ -61,24 +61,30 @@ function Chat({ ticket_id, user_id }: Props) {
     <>
       <h2>Chat - request #{ticket_id}</h2>
 
-      <div>
-        {messages.map((m) => (
-          <p key={m.id} style={{ textAlign: m.sender_id === user_id ? 'right' : 'left' }}>
-            <strong>{m.sender_name}</strong>: {m.message}
-            <br />
-            <small>{new Date(m.date).toLocaleString()}</small>
-          </p>
-        ))}
-      </div>
+      <div className="chat">
+        <div className="messages">
+          {messages.map((m) => (
+            <div key={m.id} className={m.sender_id === user_id ? 'message mine' : 'message'}>
+              <strong>{m.sender_name}</strong>
+              <p>{m.message}</p>
+              <small>{new Date(m.date).toLocaleString()}</small>
+            </div>
+          ))}
+        </div>
 
-      <textarea
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        maxLength={1000}
-        placeholder="Your message"
-      />
-      <button onClick={send}>Send</button>
-      {error && <p>{error}</p>}
+         {closed && <p className="empty">This request is closed, you can only read the messages.</p>}
+        <div className="chat-form">
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            maxLength={1000}
+            placeholder="Your message"
+            disabled={closed}
+          />
+          <button className="counter" onClick={send} disabled={closed}>Send</button>
+        </div>
+        {error && <p className="login-error">{error}</p>}
+      </div>
     </>
   )
 }

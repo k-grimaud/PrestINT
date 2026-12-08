@@ -60,10 +60,16 @@ const ticket = path.match(/^\/ticket\/(\d+)$/)
   return (
     <>
       <Navbar path={path} isLogged={user !== null} onNavigate={goTo} />
-      {user && <button onClick={() => goTo('/my-requests')}>My requests</button>}
-      {user?.roles?.map((r) => (
-      <button key={r.asso_id} onClick={() => goTo(`/club/${r.asso_id}/gestion`)}>Manage {r.asso_name}</button>
-))}
+      {user && (
+        <div className="quick-links">
+          <button className="counter" onClick={() => goTo('/my-requests')}>My requests</button>
+          {user.roles.map((r) => (
+            <button key={r.asso_id} className="counter" onClick={() => goTo(`/club/${r.asso_id}/gestion`)}>
+              Manage {r.asso_name}
+            </button>
+          ))}
+        </div>
+      )}
       {content}
     </>
   )

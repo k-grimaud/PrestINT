@@ -103,12 +103,26 @@ h2 {
   padding: 0 20px 30px;
 }
 
-.boxes > div {
+.boxes > div,
+.boxes > .box {
+  display: flex;
+  flex-direction: column;
   width: 260px;
+  min-height: 100px;
   padding: 15px;
   background: white;
   border: 1px solid #d5d8dd;
   border-radius: 6px;
+  text-align: left;
+  font: inherit;
+}
+
+.boxes > .box {
+  cursor: pointer;
+}
+
+.boxes > .box:hover {
+  border-color: #1e3a8a;
 }
 
 .boxes h3 {
@@ -192,4 +206,149 @@ h2 {
 
 .capitalize {
   text-transform: capitalize;
+}
+
+
+/* links under the navbar */
+.quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px;
+}
+
+/* buttons inside a card */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.empty {
+  text-align: center;
+  color: #777;
+}
+
+/* status of a request */
+.status {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-size: 13px;
+  background: #e5e7eb;
+}
+
+.status.acceptee {
+  background: #d1fae5;
+}
+
+.status.refusee {
+  background: #fee2e2;
+}
+
+/* forms */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 350px;
+  max-width: 90%;
+  margin: 0 auto 25px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #d5d8dd;
+  border-radius: 6px;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form input,
+.form textarea,
+.chat-form textarea {
+  font: inherit;
+  padding: 9px;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+}
+
+/* chat */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 600px;
+  max-width: 90%;
+  margin: 0 auto 30px;
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 400px;
+  overflow-y: auto;
+  padding: 15px;
+  background: white;
+  border: 1px solid #d5d8dd;
+  border-radius: 6px;
+}
+
+.message {
+  align-self: flex-start;
+  max-width: 70%;
+  padding: 8px 12px;
+  background: #e5e7eb;
+  border-radius: 8px;
+}
+
+.message.mine {
+  align-self: flex-end;
+  background: #dbeafe;
+}
+
+.message p {
+  margin: 4px 0;
+}
+
+.message small {
+  color: #666;
+}
+
+.chat-form {
+  display: flex;
+  gap: 10px;
+}
+
+.chat-form textarea {
+  flex: 1;
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 32rem;
+}
+
+.modal h3,
+.modal p {
+  margin: 0;
+}
+
+.modal .form {
+  width: auto;
+  max-width: none;
+  margin: 8px 0 0;
+  padding: 0;
+  border: none;
+}
+
+.modal .actions {
+  justify-content: flex-end;
 }

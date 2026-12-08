@@ -42,19 +42,25 @@ function MyRequests({ onNavigate }: { onNavigate: (to: string) => void }) {
   return (
     <>
       <h2>My requests</h2>
-      {error && <p>{error}</p>}
-      {requests.length === 0 && !error && <p>No requests yet.</p>}
+      {error && <p className="login-error">{error}</p>}
+      {requests.length === 0 && !error && <p className="empty">No requests yet.</p>}
 
-      {requests.map((r) => (
-        <div key={r.service_id}>
-          <h3>{r.service_name}</h3>
-          <p>{r.context}</p>
-          <p>{new Date(r.created_at).toLocaleDateString()} - {r.status}</p>
-          {r.status === 'acceptee' && (
-            <button onClick={() => onNavigate(`/ticket/${r.service_id}`)}>Chat</button>
-          )}
-        </div>
-      ))}
+      <div className="boxes">
+        {requests.map((r) => (
+          <div key={r.service_id}>
+            <h3>{r.service_name}</h3>
+            <p>{r.context}</p>
+            <p>{new Date(r.created_at).toLocaleDateString()}</p>
+            <p className={'status ' + r.status}>{r.status}</p>
+            {(r.status === 'acceptee' || r.status === 'cloturee') && (
+              <button className="counter" onClick={() => onNavigate(`/ticket/${r.service_id}`)}>Chat</button>
+            )}
+            {r.status === 'demande' && (
+              <button className="counter" onClick={() => deleteRequest(r.service_id)}>Delete</button>
+            )}
+          </div>
+        ))}
+      </div>
     </>
   )
 }

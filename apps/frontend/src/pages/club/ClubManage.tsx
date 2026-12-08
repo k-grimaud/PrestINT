@@ -87,9 +87,14 @@ function ClubManage({ asso_id, isAdmin, onNavigate }: Props) {
   return ( 
     <>
       <h2>Manage services</h2>
-      <button onClick={() => setShowForm(!showForm)}>Add a service</button>
+      <div className="quick-links">
+        <button className="counter" onClick={() => setShowForm(!showForm)}>Add a service</button>
+      </div> 
       {showForm && <ServiceForm onSubmit={createService} />}
-      {error && <p>{error}</p>}
+       {editing && (
+        <ServiceForm key={editing.list_detailled_service_id} initial={editing} onSubmit={editService} />
+      )}     
+      {error && <p className="login-error">{error}</p>}
 
       <div className="boxes">
         {services.map((s) => (

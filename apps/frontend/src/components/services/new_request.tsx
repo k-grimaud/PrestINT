@@ -22,19 +22,25 @@ function NewRequest({ service_id }: { service_id: number }) {
 
   return (
     <>
-      <button onClick={() => {setOpen(true) ; setMessage('')}}> Request </button>
+      {!open && (
+        <div className="actions">
+          <button className="counter" onClick={() => { setOpen(true); setMessage('') }}>Request</button>
+        </div>
+      )}
 
       {open && (
-        <dialog open>
+        <div className="form">
           <textarea
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             maxLength={512}
             placeholder="Your request"
           />
-          <button onClick={sendRequest}>Send</button>
-          <button onClick={() => setOpen(false)}>Cancel</button>
-        </dialog>
+          <div className="actions">
+            <button className="counter" onClick={sendRequest}>Send</button>
+            <button className="counter" onClick={() => setOpen(false)}>Cancel</button>
+          </div>
+        </div>
       )}
 
       {message && <p>{message}</p>}
