@@ -47,16 +47,22 @@ export interface Ongoing_Service {
 }
 
 export interface List_Detailed_Service {
-    list_detailled_service_id: number
-    asso_id: string
-    asso_name: string
-    name: string
-    approximative_cost: number
-    approximative_time: string
-    description: string
-    path: string
-    has_requests: boolean
-    archived: boolean
+  list_detailled_service_id: number
+  asso_id: string
+  asso_name: string
+  name: string
+  approximative_cost: number
+  approximative_time: string
+  description: string
+  path: string
+  has_requests: boolean
+  archived: boolean
+}
+
+export interface Associations {
+  asso_id: string
+  name: string
+  status: number
 }
 
 export function request(method: string, path: string, body?: object) {
@@ -72,6 +78,9 @@ export const post = (path: string, body?: object) => request('POST', path, body)
 export const put = (path: string, body: object) => request('PUT', path, body)
 export const patch = (path: string, body: object) => request('PATCH', path, body)
 export const del = (path: string) => request('DELETE', path)
+
+export const logo = (asso_name: string) =>
+  `/logo_${asso_name.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '')}.png`
 
 export async function fetchMe(): Promise<User | null> {
   const res = await fetch(`${API}/auth/me`)

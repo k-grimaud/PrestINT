@@ -10,6 +10,7 @@ import ClubManage from './pages/club/ClubManage.tsx'
 import Requests from './pages/club/Request.tsx'
 import Chat from './components/chat/Chat.tsx'
 import MyRequests from './pages/client/Myrequests.tsx'
+import Clubs from './pages/club/clubs.tsx'
 
 function Route() {
   // undefined = ask /me null = log out
@@ -44,7 +45,8 @@ const requests = path.match(/^\/prestation\/(\d+)\/demandes$/)
 const ticket = path.match(/^\/ticket\/(\d+)$/)
 
   let content
-  if (path === '/' || path === '/services') content = <Services />
+  if (path === '/' || path === '/club') content = <Clubs />
+  else if (path === '/services') content = <Services />
   else if (path === '/account')
     content = user ? <Dashboard user={user} onLogout={() => setUser(null)} /> : <Compte onLogin={setUser} />
   else if (path === '/my-requests')

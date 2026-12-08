@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { List_Detailed_Service } from '../../api.ts'
 import NewRequest from './new_request.tsx'
+import { logo } from '../../api.ts'
 
 type Props = {
   service: List_Detailed_Service
@@ -15,13 +16,7 @@ function ServiceDetail({ service, onClose, isLogin }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-   const slug = service.asso_name
-    .normalize('NFD')
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '')
-
-
-  const logo = service.path || `/logo_${slug}.png`
+  const image = service.path || logo(service.asso_name)
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -39,7 +34,7 @@ function ServiceDetail({ service, onClose, isLogin }: Props) {
         <p><strong>{service.asso_name}</strong></p>
         <img
           className="modal-image"
-          src={logo}
+          src={image}
           width={80}
           height={80}
           loading="lazy"
