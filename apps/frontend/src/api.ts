@@ -59,12 +59,6 @@ export interface List_Detailed_Service {
   archived: boolean
 }
 
-export interface Associations {
-  asso_id: string
-  name: string
-  status: number
-}
-
 export function request(method: string, path: string, body?: object) {
   return fetch(`${API}${path}`, {
     method,
