@@ -50,7 +50,7 @@ function ServiceDetail({ service, onClose, isLogin }: Props) {
             service_id={service.list_detailled_service_id}
           />
         ) : (
-          <p>Log in to send a request</p>
+          <p>Connectez-vous pour faire une demande</p>
         )}
       </div>
     </div>

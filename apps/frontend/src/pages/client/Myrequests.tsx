@@ -16,7 +16,7 @@ function MyRequests({ onNavigate }: { onNavigate: (to: string) => void }) {
   async function loadRequests() {
     const res = await get('/tickets/mine')
     if (!res.ok) {
-      setError('Could not load your requests.')
+      setError('Impossible de charger vos demandes.')
       return
     }
     setRequests(await res.json())
@@ -28,10 +28,10 @@ function MyRequests({ onNavigate }: { onNavigate: (to: string) => void }) {
     if (res.ok) {
       loadRequests()
     } else if (res.status === 409) {
-      setError('This request has already been handled, it cannot be deleted.')
+      setError('Cette demande a déjà été traitée, elle ne peut pas être supprimée.')
       loadRequests()
     } else {
-      setError('Error ' + res.status)
+      setError('Erreur')
     }
   }
 
@@ -41,9 +41,9 @@ function MyRequests({ onNavigate }: { onNavigate: (to: string) => void }) {
 
   return (
     <>
-      <h2>My requests</h2>
+      <h2>Mes demandes</h2>
       {error && <p className="login-error">{error}</p>}
-      {requests.length === 0 && !error && <p className="empty">No requests yet.</p>}
+      {requests.length === 0 && !error && <p className="empty">Aucune demande pour l'instant.</p>}
 
       <div className="boxes">
         {requests.map((r) => (
@@ -53,10 +53,10 @@ function MyRequests({ onNavigate }: { onNavigate: (to: string) => void }) {
             <p>{new Date(r.created_at).toLocaleDateString()}</p>
             <p className={'status ' + r.status}>{r.status}</p>
             {(r.status === 'acceptee' || r.status === 'cloturee') && (
-              <button className="counter" onClick={() => onNavigate(`/ticket/${r.service_id}`)}>Chat</button>
+              <button className="counter" onClick={() => onNavigate(`/ticket/${r.service_id}`)}>Discussion</button>
             )}
             {r.status === 'demande' && (
-              <button className="counter" onClick={() => deleteRequest(r.service_id)}>Delete</button>
+              <button className="counter" onClick={() => deleteRequest(r.service_id)}>Supprimer</button>
             )}
           </div>
         ))}

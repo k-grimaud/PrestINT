@@ -4,7 +4,7 @@ import { post, type Role, type User } from '../../api.ts'
 const ROLE_LABELS: Record<Role, string> = {
     org_admin: 'Président',
     org_member: 'Membre',
-    org_viewer: 'Follower',
+    org_viewer: 'Abonné',
 }
 
 function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {

@@ -15,20 +15,20 @@ function ServiceForm({ initial, onSubmit }: Props) {
 
   return (
     <div className="form">
-      <h3>{initial ? 'Edit the service' : 'New service'}</h3>
+      <h3>{initial ? 'Modifier la prestation' : 'Nouvelle prestation'}</h3>
 
       <label>
-        Name
+        Nom
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={255} />
       </label>
 
       <label>
-        Approximate cost (€)
+        Coût approximatif (€)
         <input type="number" min="0" value={cost} onChange={(e) => setCost(Number(e.target.value))} />
       </label>
 
       <label>
-        Approximate time (e.g. 2 days)
+        Temps approximatif (e.g. 2 days)
         <input value={time} onChange={(e) => setTime(e.target.value)} maxLength={50} />
       </label>
 
@@ -38,7 +38,7 @@ function ServiceForm({ initial, onSubmit }: Props) {
       </label>
 
       <label>
-        Image URL (optional)
+        URL de l'image (optionnel)
         <input value={path} onChange={(e) => setPath(e.target.value)} maxLength={512} />
       </label>
 
@@ -55,7 +55,7 @@ function ServiceForm({ initial, onSubmit }: Props) {
             })
           }
         >
-          Save
+          Enregistrer
         </button>
       </div>
     </div>

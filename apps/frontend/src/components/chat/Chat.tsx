@@ -49,17 +49,17 @@ function Chat({ ticket_id, user_id }: Props) {
     if (res.ok) {
       setText('')
     } else if (res.status === 429) {
-      setError('Too many messages, wait a bit.')
+      setError('Trop de messages, patientez un peu.')
     } else if (res.status === 409) {
       setClosed(true)
     } else {
-      setError('Message not sent.')
+      setError('Message non envoyé.')
     }
   }
 
   return (
     <>
-      <h2>Chat - request #{ticket_id}</h2>
+      <h2>Discussion</h2>
 
       <div className="chat">
         <div className="messages">
@@ -72,16 +72,16 @@ function Chat({ ticket_id, user_id }: Props) {
           ))}
         </div>
 
-         {closed && <p className="empty">This request is closed, you can only read the messages.</p>}
+         {closed && <p className="empty">Cette demande est close, vous pouvez seulement lire les messages.</p>}
         <div className="chat-form">
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
             maxLength={1000}
-            placeholder="Your message"
+            placeholder="Votre message"
             disabled={closed}
           />
-          <button className="counter" onClick={send} disabled={closed}>Send</button>
+          <button className="counter" onClick={send} disabled={closed}>Envoyer</button>
         </div>
         {error && <p className="login-error">{error}</p>}
       </div>

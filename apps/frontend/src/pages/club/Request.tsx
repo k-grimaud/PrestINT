@@ -8,7 +8,7 @@ function Requests({ id, onNavigate }: { id: number; onNavigate: (to: string) => 
   async function loadRequests() {
     const res = await get(`/service/${id}/ongoing`)
     if (!res.ok) {
-      setError('Error ' + res.status)
+      setError('Erreur')
       return
     }
     setRequests(await res.json())
@@ -24,15 +24,15 @@ function Requests({ id, onNavigate }: { id: number; onNavigate: (to: string) => 
     if (res.ok) {
       loadRequests()
     } else {
-      setError('Error ' + res.status)
+      setError('Erreur')
     }
   }
 
   return (
     <>
-      <h2>Requests</h2>
+      <h2>Demandes</h2>
       {error && <p className="login-error">{error}</p>}
-      {requests.length === 0 && !error && <p className="empty">No requests yet.</p>}
+      {requests.length === 0 && !error && <p className="empty">Aucune demande pour l'instant.</p>}
 
       <div className="boxes">
         {requests.map((r) => (
@@ -41,21 +41,21 @@ function Requests({ id, onNavigate }: { id: number; onNavigate: (to: string) => 
             <p className={'status ' + r.status}>{r.status}</p>
 
             <div className="actions">
-              <button className="counter" onClick={() => onNavigate(`/ticket/${r.service_id}`)}>Chat</button>
+              <button className="counter" onClick={() => onNavigate(`/ticket/${r.service_id}`)}>Discussion</button>
               {r.status === 'demande' && (
                 <>
-                  <button className="counter" onClick={() => changeStatus(r.service_id, 'acceptee')}>Accept</button>
-                  <button className="counter" onClick={() => changeStatus(r.service_id, 'refusee')}>Refuse</button>
+                  <button className="counter" onClick={() => changeStatus(r.service_id, 'acceptee')}>Accepter</button>
+                  <button className="counter" onClick={() => changeStatus(r.service_id, 'refusee')}>Refuser</button>
                 </>
               )}
               {r.status === 'acceptee' && (
                 <>
-                  <button className="counter" onClick={() => changeStatus(r.service_id, 'cloturee')}>Close</button>
-                  <button className="counter" onClick={() => changeStatus(r.service_id, 'demande')}>Cancel acceptance</button>
+                  <button className="counter" onClick={() => changeStatus(r.service_id, 'cloturee')}>Fermer</button>
+                  <button className="counter" onClick={() => changeStatus(r.service_id, 'demande')}>Annuler l'acceptation</button>
                 </>
               )}
               {r.status === 'cloturee' && (
-                <button className="counter" onClick={() => changeStatus(r.service_id, 'acceptee')}>Reopen</button>
+                <button className="counter" onClick={() => changeStatus(r.service_id, 'acceptee')}>Rouvrir</button>
               )}
             </div>
           </div>

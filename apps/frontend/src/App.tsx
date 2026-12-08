@@ -62,10 +62,10 @@ else if (clubPage) content = <Services key={clubPage[1]} asso_id={clubPage[1]} /
       <Navbar path={path} isLogged={user !== null} onNavigate={goTo} />
       {user && (
         <div className="quick-links">
-          <button className="counter" onClick={() => goTo('/my-requests')}>My requests</button>
+          <button className="counter" onClick={() => goTo('/my-requests')}>Mes demandes</button>
           {user.roles.map((r) => (
             <button key={r.asso_id} className="counter" onClick={() => goTo(`/club/${r.asso_id}/gestion`)}>
-              Manage {r.asso_name}
+              Gérer {r.asso_name}
             </button>
           ))}
         </div>

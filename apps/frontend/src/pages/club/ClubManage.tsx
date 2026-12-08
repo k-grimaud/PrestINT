@@ -53,7 +53,7 @@ function ClubManage({ asso_id, isAdmin, onNavigate }: Props) {
     if (res.ok) {
       loadServices()
     } else if (res.status === 409) {
-      setError('This service has requests, it cannot be deleted')
+      setError('Cette prestation a des demandes, elle ne peut pas être supprimée')
     } else {
       setError('Error ' + res.status)
     }
@@ -85,9 +85,9 @@ function ClubManage({ asso_id, isAdmin, onNavigate }: Props) {
 
   return ( 
     <>
-      <h2>Manage services</h2>
+      <h2>Gérer les prestations</h2>
       <div className="quick-links">
-        <button className="counter" onClick={() => setShowForm(!showForm)}>Add a service</button>
+        <button className="counter" onClick={() => setShowForm(!showForm)}>Ajouter une prestation</button>
       </div> 
       {showForm && <ServiceForm onSubmit={createService} />}
        {editing && (
@@ -99,22 +99,22 @@ function ClubManage({ asso_id, isAdmin, onNavigate }: Props) {
         {services.map((s) => (
           <div key={s.list_detailled_service_id}>
             <h3>{s.name}</h3>
-            {s.archived && <p className="status">archived</p>}
+            {s.archived && <p className="status">archivée</p>}
             <div className="actions">
               <button className="counter" onClick={() => onNavigate(`/prestation/${s.list_detailled_service_id}/demandes`)}>
-                Requests
+                Demandes
               </button>
               {isAdmin && (
-                <button className="counter" onClick={() => setEditing(s)}>Edit</button>
+                <button className="counter" onClick={() => setEditing(s)}>Modifier</button>
               )}
               {isAdmin && s.archived && (
-                <button className="counter" onClick={() => unarchiveService(s.list_detailled_service_id)}>Unarchive</button>
+                <button className="counter" onClick={() => unarchiveService(s.list_detailled_service_id)}>Désarchiver</button>
               )}  
               {isAdmin && !s.archived && s.has_requests && (
-                <button className="counter" onClick={() => archiveService(s.list_detailled_service_id)}>Archive</button>
+                <button className="counter" onClick={() => archiveService(s.list_detailled_service_id)}>Archiver</button>
               )}            
               {isAdmin && !s.has_requests && (
-                <button className="counter" onClick={() => deleteService(s.list_detailled_service_id)}>Delete</button>
+                <button className="counter" onClick={() => deleteService(s.list_detailled_service_id)}>Supprimer</button>
               )}
             </div>
           </div>

@@ -12,11 +12,11 @@ function NewRequest({ service_id }: { service_id: number }) {
   if (res.ok) {
     setOpen(false)
     setComment('')
-    setMessage('Request sent')
+    setMessage('Demande envoyée')
   } else if (res.status === 429) {
-    setMessage('Too many requests, try again later.')
+    setMessage('Trop de demandes, réessayez plus tard.')
   } else {
-    setMessage('Error ' + res.status)
+    setMessage('Erreur')
   }
 }
 
@@ -26,7 +26,7 @@ function NewRequest({ service_id }: { service_id: number }) {
         <div className="modal-actions">
           <button type="button" className="btn-primary" onClick={() => { setOpen(true); setMessage('') }}>Créer une demande de prestation</button>
         </div>
-      )}
+      )} 
 
       {open && (
         <div className="form">
@@ -34,11 +34,11 @@ function NewRequest({ service_id }: { service_id: number }) {
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             maxLength={512}
-            placeholder="Your request"
+            placeholder="Votre demande"
           />
           <div className="actions">
-            <button className="counter" onClick={sendRequest}>Send</button>
-            <button className="counter" onClick={() => setOpen(false)}>Cancel</button>
+            <button className="counter" onClick={sendRequest}>Envoyer</button>
+            <button className="counter" onClick={() => setOpen(false)}>Annuler</button>
           </div>
         </div>
       )}
