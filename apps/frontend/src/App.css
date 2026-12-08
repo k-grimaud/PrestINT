@@ -103,6 +103,11 @@ h2 {
   padding: 0 20px 30px;
 }
 
+.boxes > a.box {
+  text-decoration: none;
+  color: inherit;
+}
+
 .boxes > div,
 .boxes > .box {
   display: flex;
