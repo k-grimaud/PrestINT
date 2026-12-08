@@ -17,7 +17,7 @@ function ClubManage({ asso_id, isAdmin, onNavigate }: Props) {
   async function loadServices() {
     const res = await get(`/service?asso_id=${asso_id}&show_archived=true`)
     if (!res.ok) {
-      setError('Error ' + res.status)
+      setError('Erreur')
       return
     }
     setServices(await res.json())
@@ -30,7 +30,7 @@ function ClubManage({ asso_id, isAdmin, onNavigate }: Props) {
       setShowForm(false)
       loadServices()
     } else {
-      setError('Error ' + res.status)
+      setError('Erreur')
     }
   }
 
@@ -42,7 +42,7 @@ function ClubManage({ asso_id, isAdmin, onNavigate }: Props) {
       setEditing(null)
       loadServices()
     } else {
-      setError('Error ' + res.status)
+      setError('Erreur')
     }
   }
 
@@ -55,7 +55,7 @@ function ClubManage({ asso_id, isAdmin, onNavigate }: Props) {
     } else if (res.status === 409) {
       setError('Cette prestation a des demandes, elle ne peut pas être supprimée')
     } else {
-      setError('Error ' + res.status)
+      setError('Erreur')
     }
   }
 
@@ -65,7 +65,7 @@ function ClubManage({ asso_id, isAdmin, onNavigate }: Props) {
     if (res.ok) {
       loadServices()
     } else {
-      setError('Error ' + res.status)
+      setError('Erreur')
     }
   }
 
@@ -75,7 +75,7 @@ function ClubManage({ asso_id, isAdmin, onNavigate }: Props) {
     if (res.ok) {
       loadServices()
     } else {
-      setError('Error ' + res.status)
+      setError('Erreur')
     }
   }
 
