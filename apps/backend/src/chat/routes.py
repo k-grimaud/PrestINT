@@ -91,6 +91,9 @@ def my_tickets(db: DB, user: CurrentUser) -> list[dict]:
 @router.post("/{ticket_id}/messages", status_code=204)
 def send_message(ticket_id: int, body: MessageIn, db: DB, user: CurrentUser) -> None:
     ticket = check_access(db, ticket_id, user)
+    if ticket.status in ("cloturee", "refusee"):
+        raise HTTPException(409, "Impossible d'assigner un message à ce ticket")
+
     if hit_rate_limit(db, f"chat:user:{user.user_id}", *CHAT_MESSAGES_PER_USER):
         raise HTTPException(429)
 
