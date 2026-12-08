@@ -1,23 +1,29 @@
-import { type Associations } from '../../api.ts'
+import { logo } from '../../api.ts'
+
+export type Club = { asso_id: string, asso_name: string}
 
 type Props = {
-  clubs: Associations[]
-  onSelect: (club: Associations) => void
+  clubs: Club[]
+  onSelect: (to: string) => void
 }
 
 function ClubList({ clubs, onSelect }: Props) {
   return (
     <section className="boxes">
       {clubs.map((club) => (
-        <button
+        < a
           key={club.asso_id}
-          type="button"
-          className="box"
-          onClick={() => onSelect(club)}
+          href={`/club/${club.asso_id}`}
+          className='box'
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey) return
+              e.preventDefault()
+              onSelect(`/club/${club.asso_id}`)
+          }}
         >
-          <h3>{club.name}</h3>
-          <p>{club.status}</p>
-        </button>
+          <img src={logo(club.asso_name)} alt="" width={80} height={80} loading="lazy" />
+          <h3>{ club.asso_name }</h3>
+        </a>
       ))}
     </section>
   )
