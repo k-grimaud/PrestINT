@@ -40,8 +40,9 @@ classDiagram
         +JSONB template défaut []
         +int approximative_cost
         +varchar50 approximative_time
-        +varchar255 description
+        +text description
         +varchar512 path
+        +bool archived défaut false
     }
     class Ongoing_Service {
         <<ongoing_service>>
@@ -51,8 +52,8 @@ classDiagram
         +int type_service_id FK
         +timestamptz created_at défaut now()
         +timestamptz? end_at
-        +varchar25 status
-        +varchar255 context
+        +Status status
+        +text context
     }
     class Message {
         <<message>>
@@ -122,4 +123,7 @@ Remarques :
 - `?` = colonne nullable. Stéréotype = nom de la table.
 - `RateLimit` et `OtpCode` sont isolées (aucune clé étrangère).
 - `Role` = `org_admin` (président), `org_member` (membre), `org_viewer` (collaborateur, sans droit pour l'instant), stocké en `varchar15` ; `null` = aucun droit.
+- `Status` = `demande`, `acceptee`, `refusee`, `cloturee`, stocké en `varchar25`. Les transitions autorisées sont dans `TRANSITIONS` (`chat/routes.py`), toute autre renvoie 409.
+- `archived` : prestation masquée du catalogue. Une prestation n'est supprimable que si elle n'a aucune demande, sinon on l'archive.
+- `description` et `context` sont en `text` (migration `d4ea215f857f`).
 - `template` : liste d'étapes `{id, name, duration_days, assignee_id?}` validée par `service/template.py` (20 étapes max, ids uniques).
