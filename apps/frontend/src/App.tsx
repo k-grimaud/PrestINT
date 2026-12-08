@@ -32,21 +32,19 @@ function Route() {
     window.scrollTo(0,0)
   }
 
-  // const service = path.match(/^\/service\/(\d+)$/)
-  // const org = path.match(/^\/org\/([^/]+)$/)
-  // const request = path.match(/^\/service\/(\d+)\/request$/)
-  // const requests = path.match(/^\/service\/(\d+)\/requests$/)
-
   if (failure) return <Erreur status={failure} />
   if (user === undefined) return null
 
 const club = path.match(/^\/club\/([^/]+)\/gestion$/)
 const requests = path.match(/^\/prestation\/(\d+)\/demandes$/)
 const ticket = path.match(/^\/ticket\/(\d+)$/)
+const clubPage = path.match(/^\/club\/([^/]+)$/)
+
 
   let content
-  if (path === '/' || path === '/club') content = <Clubs />
-  else if (path === '/services') content = <Services />
+  if (path === '/') content = <Clubs onNavigate={goTo} />
+else if (path === '/services') content = <Services />
+else if (clubPage) content = <Services key={clubPage[1]} asso_id={clubPage[1]} />
   else if (path === '/account')
     content = user ? <Dashboard user={user} onLogout={() => setUser(null)} /> : <Compte onLogin={setUser} />
   else if (path === '/my-requests')

@@ -1,76 +1,39 @@
 import { useEffect, useState } from 'react'
-import { get, type Associations} from '../../api.ts'
+import { get, type List_Detailed_Service} from '../../api.ts'
 import './clubs.css'
 
 import SearchBar from '../../components/search/SearchBar.tsx'
-import ClubList from '../../components/club/ClubList.tsx'
+import ClubList, { type Club } from '../../components/club/ClubList.tsx'
 
-function Clubs() {
-  const [busy, setBusy] = useState(false)
+function Clubs({ onNavigate }: { onNavigate: (to: string) => void }) {
+  const [clubs, setClubs] = useState<Club[]>([])
+  const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
-  const [clubs, setClubs] = useState<Associations[]>([])
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [isLogin, setIsLogin] = useState(false)
   const [search, setSearch] = useState('')
 
-  async function is_login() {
-    setBusy(true)
-    setError('')
-    try {
-      const res = await get('/auth/islogin')
-      if (!res.ok) throw new Error('Erreur serveur')
-      const data: { isLogin: boolean } = await res.json()
-      setIsLogin(data.isLogin)
-    } catch {
-      setError('Serveur injoignable, réessayez.')
-    } finally {
-      setBusy(false)
-    }
-  }
-  
-  async function clubs_data() {
-    setBusy(true)
-    setError('')
-    try {
-      const res = await get(`/club`)
-      if (!res.ok) throw new Error('Erreur serveur')
-      const data: Associations[] = await res.json()
-      setClubs(data)
-    } catch {
-      setError('Serveur injoignable, réessayez.')
-    } finally {
-      setBusy(false)
-    }
-  }
+  useEffect(() => {
+    get('/service')
+      .then((res) => {
+        if (!res.ok) throw new Error()
+        return res.json()
+      })
+      .then((services: List_Detailed_Service[]) => {
+        const byId = new Map(services.map((s) => [s.asso_id, s.asso_name]))
+        setClubs([...byId].map(([asso_id, asso_name]) => ({ asso_id, asso_name })))
+      })
+      .catch(() => setError('Serveur injoignable, réessayez.'))
+      .finally(() => setBusy(false))
+  }, [])
 
   const text = search.toLowerCase()
-  const results = clubs.filter((club) =>
-    club.name.toLowerCase().includes(text)
-  )
-
-  const selected = clubs.find((s) => s.asso_id === selectedId) ?? null
-
-  useEffect(() => {
-    clubs_data()
-    is_login()
-  }, [])
+  const results = clubs.filter((c) => c.asso_name.toLowerCase().includes(text))
 
   return (
     <>
       <h2>Listes des associations et clubs de l'INT</h2>
-      <SearchBar value={search} onChange={setSearch} />
-          {error ? (
-            <p>{error}</p>
-          ) : (
-            <ClubList clubs={results} onSelect={(s : Associations) => setSelectedId(s.asso_id)} />
-          )}
-
-          {selected && (
-            <ClubList clubs={selected} isLogin={isLogin} onClose={() => setSelectedId(null)} />
-          )}
+      <SearchBar value={search} onChange={setSearch} placeholder="Rechercher un club" />
       {busy && <p>Chargement…</p>}
-      {error && <p>{error}</p>}
-
+      {error ? <p>{error}</p> : <ClubList clubs={results} onSelect={onNavigate} />}
       <section id="spacer"></section>
     </>
   )
