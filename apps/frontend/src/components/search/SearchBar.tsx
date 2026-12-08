@@ -1,9 +1,9 @@
-function SearchBar({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function SearchBar({ value, onChange, placeholder = 'Rechercher une prestation' }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
   return (
     <input
       className="search"
       type="text"
-      placeholder="Rechercher une prestation"
+      placeholder={placeholder}
       value={value}
       onChange={(e) => onChange(e.target.value)}
     />
