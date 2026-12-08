@@ -122,6 +122,7 @@ def me(
         .where(Permission.user_id == user.user_id, Permission.permission.is_not(None))
     ).all()
     return {
+        "user_id": str(user.user_id),
         "email": user.email,
         "first_name": user.first_name,
         "last_name": user.last_name,

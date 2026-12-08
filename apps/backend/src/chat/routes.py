@@ -13,11 +13,11 @@ from sqlalchemy.orm import Session
 
 from authentification.session import get_current_user
 from infra.database import SessionLocal, get_db
-from infra.models.identity import Ongoing_Service, Permission, Status, Users, List_Service
+from infra.models.identity import Ongoing_Service, Status, Users, List_Service
 from infra.models.messaging import Message
 from infra.rate_limit import hit_rate_limit
 
-from service.services import EDIT_ROLES, get_user_role
+from service.services import EDIT_ROLES, READ_ROLES, get_user_role
 
 router = APIRouter(prefix="/api/tickets", tags=["chat"])
 
@@ -59,14 +59,7 @@ def check_access(db: Session, ticket_id: int, user: Users) -> Ongoing_Service:
     if ticket.client_id == user.user_id:
         return ticket
 
-    permission = db.scalar(
-        select(Permission).where(
-            Permission.user_id == user.user_id,
-            Permission.asso_id == ticket.asso_id,
-        )
-    )
-
-    if permission is not None:
+    if get_user_role(db, user.user_id, ticket.asso_id) in READ_ROLES:
         return ticket
 
     raise HTTPException(status_code=404)
