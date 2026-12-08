@@ -24,7 +24,6 @@ function ClubManage({ asso_id, isAdmin, onNavigate }: Props) {
   }
 
   async function createService(values: ServiceIn) {
-    console.log('asso_id =', asso_id)
     setError('')
     const res = await post('/service', { ...values, asso_id: asso_id })
     if (res.ok) {
