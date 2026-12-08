@@ -41,7 +41,7 @@ class List_Detailed_Service(BaseModel):
 
 
 class NewRequest(BaseModel):
-    comment: str = Field(default="", max_length=512)
+    comment: str = Field(min_length=1, max_length=512)
 
 
 class ServiceIn(BaseModel):
