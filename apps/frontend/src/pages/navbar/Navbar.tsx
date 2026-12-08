@@ -21,7 +21,8 @@ function Navbar({ path, isLogged, onNavigate }: NavbarProps) {
   return (
     <nav className="navbar">
       <b>PrestINT</b>
-      {tab('/services', 'Prestations', path === '/' || path === '/services')}
+      {tab('/', 'Clubs', path === '/' || (path.startsWith('/club/') && !path.endsWith('/gestion')))}
+      {tab('/services', 'Prestations', path === '/services')}
       {tab('/account', isLogged ? 'Compte' : 'Connexion', path === '/account')}
     </nav>
   )
