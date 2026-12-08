@@ -25,7 +25,6 @@ function Navbar({ path, isLogged, onNavigate }: NavbarProps) {
       {tab('/account', isLogged ? 'Compte' : 'Connexion', path === '/account')}
     </nav>
   )
-  window.scrollTo(0,0)
 }
 
 export default Navbar
