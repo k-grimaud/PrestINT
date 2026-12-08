@@ -1,19 +1,21 @@
 import { useEffect } from 'react'
 import type { List_Detailed_Service } from '../../api.ts'
+import NewRequest from './new_request.tsx'
 
 type Props = {
   service: List_Detailed_Service
   onClose: () => void
+  isLogin: boolean
 }
 
-function ServiceDetail({ service, onClose }: Props) {
+function ServiceDetail({ service, onClose, isLogin }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const slug = service.asso_name
+   const slug = service.asso_name
     .normalize('NFD')
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '')
@@ -46,12 +48,15 @@ function ServiceDetail({ service, onClose }: Props) {
           />
         <p>{service.description}</p>
         <p>Coût approximatif : {service.approximative_cost} €</p>
-        <p>Préavis approximative : {service.approximative_time}</p>
-        <div className="modal-actions">
-          <button type="button" className="btn-primary" onClick={onClose} aria-label="Créer une demande de prestation">
-            Créer une demande de prestation
-          </button>
-        </div>
+        <p>Préavis approximatif : {service.approximative_time}</p>
+        {isLogin ? (
+          <NewRequest
+            key={service.list_detailled_service_id}
+            service_id={service.list_detailled_service_id}
+          />
+        ) : (
+          <p>Log in to send a request</p>
+        )}
       </div>
     </div>
   )

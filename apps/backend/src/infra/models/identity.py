@@ -59,6 +59,7 @@ class List_Service(Base):
     approximative_time: Mapped[str] = mapped_column(String(50))
     description: Mapped[str] = mapped_column(Text)
     path: Mapped[str] = mapped_column(String(512))
+    archived: Mapped[bool] = mapped_column(server_default="false")
 
 
 class Ongoing_Service(Base):

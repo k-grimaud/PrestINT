@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
-import { get, post, type List_Detailed_Service} from '../../api.ts'
+import { get, type List_Detailed_Service} from '../../api.ts'
 import './services.css'
 
 import SearchBar from '../../components/search/SearchBar.tsx'
 import ServiceList from '../../components/services/ServiceList.tsx'
 import ServiceDetail from '../../components/services/ServiceDetailed.tsx'
-
 
 function Services() {
   const [busy, setBusy] = useState(false)
@@ -14,15 +13,6 @@ function Services() {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [isLogin, setIsLogin] = useState(false)
   const [search, setSearch] = useState('')
-
-  function getCookie(name: string): string | null {
-    const match = document.cookie
-      .split('; ')
-      .find((row) => row.startsWith(`${name}=`))
-    return match ? decodeURIComponent(match.split('=').slice(1).join('=')) : null
-  }
-
-  const token = getCookie('session')
 
   async function is_login() {
     setBusy(true)
@@ -56,7 +46,8 @@ function Services() {
 
   const text = search.toLowerCase()
   const results = services.filter((service) =>
-    service.name.toLowerCase().includes(text)
+    service.name.toLowerCase().includes(text) ||
+    service.asso_name.toLowerCase().includes(text)
   )
 
   const selected = services.find((s) => s.list_detailled_service_id === selectedId) ?? null
@@ -77,7 +68,7 @@ function Services() {
           )}
 
           {selected && (
-            <ServiceDetail service={selected} onClose={() => setSelectedId(null)} />
+            <ServiceDetail service={selected} isLogin={isLogin} onClose={() => setSelectedId(null)} />
           )}
       {busy && <p>Chargement…</p>}
       {error && <p>{error}</p>}

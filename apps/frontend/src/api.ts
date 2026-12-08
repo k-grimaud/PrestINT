@@ -55,6 +55,8 @@ export interface List_Detailed_Service {
     approximative_time: string
     description: string
     path: string
+    has_requests: boolean
+    archived: boolean
 }
 
 export function request(method: string, path: string, body?: object) {
@@ -77,3 +79,13 @@ export async function fetchMe(): Promise<User | null> {
   if (!res.ok) throw new Error('GET /auth/me failed', { cause: res.status })
   return res.json()
 }
+
+
+export interface ServiceIn {
+  name: string
+  approximative_cost: number
+  approximative_time: string
+  description: string
+  path: string
+}
+

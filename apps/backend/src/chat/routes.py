@@ -8,14 +8,15 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, StringConstraints
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from authentification.session import get_current_user
 from infra.database import SessionLocal, get_db
-from infra.models.identity import Ongoing_Service, Permission, Users
+from infra.models.identity import List_Service, Ongoing_Service, Status, Users
 from infra.models.messaging import Message
 from infra.rate_limit import hit_rate_limit
+from service.services import EDIT_ROLES, READ_ROLES, get_user_role
 
 router = APIRouter(prefix="/api/tickets", tags=["chat"])
 
@@ -23,6 +24,16 @@ CHAT_MESSAGES_PER_USER = (5, timedelta(minutes=1))  # 5 messages per users per m
 STREAM_LIFETIME = 300  # seconds
 DB = Annotated[Session, Depends(get_db)]
 CurrentUser = Annotated[Users, Depends(get_current_user)]
+
+TRANSITIONS: dict[str, set[str]] = {
+    "demande": {"acceptee", "refusee"},
+    "acceptee": {"cloturee", "demande"},
+    "cloturee": {"acceptee"},
+}
+
+
+class StatusIn(BaseModel):
+    status: Status
 
 
 class MessageIn(BaseModel):
@@ -47,17 +58,34 @@ def check_access(db: Session, ticket_id: int, user: Users) -> Ongoing_Service:
     if ticket.client_id == user.user_id:
         return ticket
 
-    permission = db.scalar(
-        select(Permission).where(
-            Permission.user_id == user.user_id,
-            Permission.asso_id == ticket.asso_id,
-        )
-    )
-
-    if permission is not None:
+    if get_user_role(db, user.user_id, ticket.asso_id) in READ_ROLES:
         return ticket
 
     raise HTTPException(status_code=404)
+
+
+@router.get("/mine")
+def my_tickets(db: DB, user: CurrentUser) -> list[dict]:
+    query = (
+        select(Ongoing_Service, List_Service.name)
+        .join(
+            List_Service,
+            Ongoing_Service.type_service_id == List_Service.list_service_id,
+        )
+        .where(Ongoing_Service.client_id == user.user_id)
+        .order_by(Ongoing_Service.created_at.desc())
+    )
+
+    return [
+        {
+            "service_id": o.service_id,
+            "service_name": name,
+            "status": o.status,
+            "context": o.context,
+            "created_at": o.created_at,
+        }
+        for o, name in db.execute(query)
+    ]
 
 
 @router.post("/{ticket_id}/messages", status_code=204)
@@ -76,11 +104,9 @@ def send_message(ticket_id: int, body: MessageIn, db: DB, user: CurrentUser) -> 
 
 
 def fetch_messages(db: Session, ticket_id: int, last_id: int = 0) -> list[dict]:
-    """
-    Returns the list of messages which ids are greater than last_id (all the messages by default with last_id=0)
-    """
-    messages = db.scalars(
-        select(Message)
+    query = (
+        select(Message, Users.first_name, Users.last_name)
+        .join(Users, Message.sender_id == Users.user_id)
         .where(Message.service_id == ticket_id, Message.message_id > last_id)
         .order_by(Message.message_id)
     )
@@ -89,10 +115,11 @@ def fetch_messages(db: Session, ticket_id: int, last_id: int = 0) -> list[dict]:
         {
             "id": m.message_id,
             "sender_id": str(m.sender_id),
+            "sender_name": f"{first_name} {last_name}",
             "message": m.message,
             "date": m.delivered_at.isoformat(),
         }
-        for m in messages
+        for m, first_name, last_name in db.execute(query)
     ]
 
 
@@ -132,3 +159,35 @@ async def stream_messages(
             yield ServerSentEvent(data=msg, id=str(msg["id"]))
 
         await asyncio.sleep(1)
+
+
+@router.get("/{ticket_id}")
+def get_ticket(ticket_id: int, db: DB, user: CurrentUser) -> dict:
+    ticket = check_access(db, ticket_id, user)
+    return {"status": ticket.status}
+
+
+@router.patch("/{ticket_id}", status_code=204)
+def change_status(ticket_id: int, body: StatusIn, user: CurrentUser, db: DB) -> None:
+    ticket = check_access(db, ticket_id, user)
+    if get_user_role(db, user.user_id, ticket.asso_id) not in EDIT_ROLES:
+        raise HTTPException(403)
+    if body.status not in TRANSITIONS.get(ticket.status, set()):
+        raise HTTPException(409)
+
+    ticket.status = body.status
+    ticket.end_at = func.now() if body.status == "cloturee" else None
+    db.commit()
+
+
+@router.delete("/{ticket_id}", status_code=204)  # client side
+def delete_ticket(ticket_id: int, user: CurrentUser, db: DB) -> None:
+    ticket = db.get(Ongoing_Service, ticket_id)
+    if ticket is None or ticket.client_id != user.user_id:
+        raise HTTPException(404)
+    if ticket.status != "demande":
+        raise HTTPException(409)
+
+    db.execute(delete(Message).where(Message.service_id == ticket.service_id))
+    db.delete(ticket)
+    db.commit()
