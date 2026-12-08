@@ -23,8 +23,8 @@ function NewRequest({ service_id }: { service_id: number }) {
   return (
     <>
       {!open && (
-        <div className="actions">
-          <button className="counter" onClick={() => { setOpen(true); setMessage('') }}>Request</button>
+        <div className="modal-actions">
+          <button type="button" className="btn-primary" onClick={() => { setOpen(true); setMessage('') }}>Créer une demande de prestation</button>
         </div>
       )}
 

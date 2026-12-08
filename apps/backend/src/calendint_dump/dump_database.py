@@ -159,6 +159,101 @@ def dump_database():
                     WHERE s.asso_id = a.asso_id AND s.name = 'Coin Coin'
                     )
                 """))
+        db.execute(text("""
+            INSERT INTO list_service (
+                asso_id, name, approximative_cost,
+                approximative_time, description, path
+                )
+                SELECT
+                    a.asso_id,
+                    'Modélisation 3D',
+                    '10',
+                    '7 jours',
+                    'Modélisation en 3D de votre choix. Le prix dépend de la complexité de la demande.',
+                    ''
+                FROM association a
+                WHERE a.asso_id = '8601a0eb-c52b-43f4-b192-e51ad65af9fe'
+                AND NOT EXISTS (
+                    SELECT 1 FROM list_service s
+                    WHERE s.asso_id = a.asso_id AND s.name = 'Modélisation 3D'
+                    )
+                """))
+        db.execute(text("""
+            INSERT INTO list_service (
+                asso_id, name, approximative_cost,
+                approximative_time, description, path
+                )
+                SELECT
+                    a.asso_id,
+                    'Portrait',
+                    '5',
+                    '3 jours',
+                    'Portrait en aquarelle, huile ou simple crayon.',
+                    ''
+                FROM association a
+                WHERE a.asso_id = 'e4e7d745-0cfe-4ac0-8613-c98a30ff5634'
+                AND NOT EXISTS (
+                    SELECT 1 FROM list_service s
+                    WHERE s.asso_id = a.asso_id AND s.name = 'Portrait'
+                    )
+                """))
+        db.execute(text("""
+            INSERT INTO list_service (
+                asso_id, name, approximative_cost,
+                approximative_time, description, path
+                )
+                SELECT
+                    a.asso_id,
+                    'Emprunt de DVD',
+                    '0',
+                    '12 heures',
+                    'Prêt de DVD présent dans la médaiathèque du club pour une durée de 7 jours.',
+                    ''
+                FROM association a
+                WHERE a.asso_id = 'ef5b8e37-9054-4b9b-add7-b413dedba5f4'
+                AND NOT EXISTS (
+                    SELECT 1 FROM list_service s
+                    WHERE s.asso_id = a.asso_id AND s.name = 'Emprunt de DVD'
+                    )
+                """))
+        db.execute(text("""
+            INSERT INTO list_service (
+                asso_id, name, approximative_cost,
+                approximative_time, description, path
+                )
+                SELECT
+                    a.asso_id,
+                    'Caméra Sony FX3',
+                    '60',
+                    '2 jours',
+                    'Location caméra Sony FX3 avec objectif au choix.',
+                    ''
+                FROM association a
+                WHERE a.asso_id = 'ef5b8e37-9054-4b9b-add7-b413dedba5f4'
+                AND NOT EXISTS (
+                    SELECT 1 FROM list_service s
+                    WHERE s.asso_id = a.asso_id AND s.name = 'Caméra Sony FX3'
+                    )
+                """))
+        db.execute(text("""
+            INSERT INTO list_service (
+                asso_id, name, approximative_cost,
+                approximative_time, description, path
+                )
+                SELECT
+                    a.asso_id,
+                    'Staffeur photo',
+                    '12',
+                    '5 jours',
+                    'Staffeur photo pour votre événement puis édit et post sur le compte Déclic. Prix horaire.',
+                    ''
+                FROM association a
+                WHERE a.asso_id = '2fdaa286-4502-4a39-954c-ebd5e11d3bfd'
+                AND NOT EXISTS (
+                    SELECT 1 FROM list_service s
+                    WHERE s.asso_id = a.asso_id AND s.name = 'Staffeur photo'
+                    )
+                """))
 
         # Validation des insertions
         db.commit()
