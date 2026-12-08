@@ -48,7 +48,7 @@ function ServiceDetail({ service, onClose, isLogin }: Props) {
           />
         <p>{service.description}</p>
         <p>Coût approximatif : {service.approximative_cost} €</p>
-        <p>Préavis approximative : {service.approximative_time}</p>
+        <p>Préavis approximatif : {service.approximative_time}</p>
         {isLogin ? (
           <NewRequest
             key={service.list_detailled_service_id}

@@ -13,10 +13,9 @@ from sqlalchemy.orm import Session
 
 from authentification.session import get_current_user
 from infra.database import SessionLocal, get_db
-from infra.models.identity import Ongoing_Service, Status, Users, List_Service
+from infra.models.identity import List_Service, Ongoing_Service, Status, Users
 from infra.models.messaging import Message
 from infra.rate_limit import hit_rate_limit
-
 from service.services import EDIT_ROLES, READ_ROLES, get_user_role
 
 router = APIRouter(prefix="/api/tickets", tags=["chat"])
@@ -32,9 +31,9 @@ TRANSITIONS: dict[str, set[str]] = {
     "cloturee": {"acceptee"},
 }
 
+
 class StatusIn(BaseModel):
     status: Status
-
 
 
 class MessageIn(BaseModel):
@@ -69,7 +68,10 @@ def check_access(db: Session, ticket_id: int, user: Users) -> Ongoing_Service:
 def my_tickets(db: DB, user: CurrentUser) -> list[dict]:
     query = (
         select(Ongoing_Service, List_Service.name)
-        .join(List_Service, Ongoing_Service.type_service_id == List_Service.list_service_id)
+        .join(
+            List_Service,
+            Ongoing_Service.type_service_id == List_Service.list_service_id,
+        )
         .where(Ongoing_Service.client_id == user.user_id)
         .order_by(Ongoing_Service.created_at.desc())
     )
@@ -84,6 +86,7 @@ def my_tickets(db: DB, user: CurrentUser) -> list[dict]:
         }
         for o, name in db.execute(query)
     ]
+
 
 @router.post("/{ticket_id}/messages", status_code=204)
 def send_message(ticket_id: int, body: MessageIn, db: DB, user: CurrentUser) -> None:
@@ -163,6 +166,7 @@ def get_ticket(ticket_id: int, db: DB, user: CurrentUser) -> dict:
     ticket = check_access(db, ticket_id, user)
     return {"status": ticket.status}
 
+
 @router.patch("/{ticket_id}", status_code=204)
 def change_status(ticket_id: int, body: StatusIn, user: CurrentUser, db: DB) -> None:
     ticket = check_access(db, ticket_id, user)
@@ -172,13 +176,11 @@ def change_status(ticket_id: int, body: StatusIn, user: CurrentUser, db: DB) -> 
         raise HTTPException(409)
 
     ticket.status = body.status
-    if body.status == "cloturee":
-        ticket.end_at = func.now()
-    else:
-        ticket.status = None
+    ticket.end_at = func.now() if body.status == "cloturee" else None
     db.commit()
 
-@router.delete("/{ticket_id}", status_code=204) # client side
+
+@router.delete("/{ticket_id}", status_code=204)  # client side
 def delete_ticket(ticket_id: int, user: CurrentUser, db: DB) -> None:
     ticket = db.get(Ongoing_Service, ticket_id)
     if ticket is None or ticket.client_id != user.user_id:
