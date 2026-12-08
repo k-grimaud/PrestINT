@@ -34,6 +34,8 @@ class List_Detailed_Service(BaseModel):
     approximative_time: str
     description: str
     path: str
+    has_requests: bool = False
+    archived: bool = False
 
 class NewRequest(BaseModel):
     comment: str = Field(default="", max_length=512)

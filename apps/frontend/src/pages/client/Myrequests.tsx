@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { get } from '../../api.ts'
+import { del, get } from '../../api.ts'
 
 type MyRequest = {
   service_id: number
@@ -13,14 +13,30 @@ function MyRequests({ onNavigate }: { onNavigate: (to: string) => void }) {
   const [requests, setRequests] = useState<MyRequest[]>([])
   const [error, setError] = useState('')
 
+  async function loadRequests() {
+    const res = await get('/tickets/mine')
+    if (!res.ok) {
+      setError('Could not load your requests.')
+      return
+    }
+    setRequests(await res.json())
+  }
+
+  async function deleteRequest(id: number) {
+    setError('')
+    const res = await del(`/tickets/${id}`)
+    if (res.ok) {
+      loadRequests()
+    } else if (res.status === 409) {
+      setError('This request has already been handled, it cannot be deleted.')
+      loadRequests()
+    } else {
+      setError('Error ' + res.status)
+    }
+  }
+
   useEffect(() => {
-    get('/tickets/mine').then(async (res) => {
-      if (!res.ok) {
-        setError('Could not load your requests.')
-        return
-      }
-      setRequests(await res.json())
-    })
+    loadRequests()
   }, [])
 
   return (

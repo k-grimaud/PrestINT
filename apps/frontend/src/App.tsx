@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
-import { fetchMe, type User } from './api.ts'
+import { fetchMe, roleIn, type User } from './api.ts'
 import Dashboard from './pages/dashboard/dashboard.tsx'
 import Compte from './pages/compte/compte.tsx'
 import Erreur from './pages/erreur/erreur.tsx'
@@ -50,7 +50,7 @@ const ticket = path.match(/^\/ticket\/(\d+)$/)
   else if (path === '/my-requests')
     content = user ? <MyRequests onNavigate={goTo} /> : <Compte onLogin={setUser} />
   else if (club)
-    content = user ? <ClubManage key={club[1]} asso_id={club[1]} onNavigate={goTo} /> : <Compte onLogin={setUser} />
+    content = user ? <ClubManage key={club[1]} asso_id={club[1]} isAdmin={roleIn(user, club[1]) === 'org_admin'} onNavigate={goTo} />: <Compte onLogin={setUser} />
   else if (requests)
     content = user ? <Requests key={requests[1]} id={Number(requests[1])} onNavigate={goTo} /> : <Compte onLogin={setUser} />
   else if (ticket)

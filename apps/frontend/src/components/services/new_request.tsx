@@ -13,6 +13,8 @@ function NewRequest({ service_id }: { service_id: number }) {
     setOpen(false)
     setComment('')
     setMessage('Request sent')
+  } else if (res.status === 429) {
+    setMessage('Too many requests, try again later.')
   } else {
     setMessage('Error ' + res.status)
   }

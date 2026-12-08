@@ -55,6 +55,7 @@ export interface List_Detailed_Service {
     approximative_time: string
     description: string
     path: string
+    has_requests: boolean   
 }
 
 export function request(method: string, path: string, body?: object) {
